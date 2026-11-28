@@ -75,7 +75,7 @@ Give interface work visible evidence. Capture a local page at requested viewport
 These are plain [Agent Skills](https://agentskills.io/specification): folders with a `SKILL.md` entry point plus optional references and assets. Choose one skill from the table, install it, and ask your agent to use it on a relevant task.
 
 ```bash
-npx skills@latest add t4sh/skills4sh --skill agent-memory --copy
+npx skills@latest add t4sh/skills4sh --skill agent-memory
 ```
 
 Replace `agent-memory` with any skill name above. The interactive installer lets you choose the target agents. To browse the collection without installing:
@@ -87,16 +87,16 @@ npx skills@latest add t4sh/skills4sh --list
 For a global install targeting Codex:
 
 ```bash
-npx skills@latest add t4sh/skills4sh --skill agent-memory --copy -g -a codex
+npx skills@latest add t4sh/skills4sh --skill agent-memory -g -a codex
 ```
 
-To try an unreleased branch, pass the ref after `#`. The skills CLI records it as `ref` in its lock entry:
+To install from a branch, replace `<branch>` with its name. The skills CLI records the branch as `ref` in its lock entry.
 
 ```bash
-npx skills@latest add 't4sh/skills4sh#<branch>' --skill agent-memory --copy -g -a codex
+npx skills@latest add 't4sh/skills4sh#<branch>' --skill agent-memory -g -a codex
 ```
 
-Use the `#ref` form for branch names that contain `/`, such as `fix/my-change`; a `github.com/.../tree/<branch>` URL treats everything after the first `/` as a path. Reinstall from `t4sh/skills4sh` without a ref to return to released content after the branch merges.
+Use `#ref` for branch names that contain `/`, such as `fix/my-change`. In a GitHub `/tree/` URL, the CLI reads the segments after the first branch segment as a path. Reinstall from `t4sh/skills4sh` without a ref to return to the default branch.
 
 Replace `codex` with a supported target such as `claude-code`, `cursor`, `grok`, `openclaw`, or `github-copilot`. The [skills CLI supported-agents catalog](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) lists current `--agent` values and paths. Reload or restart as required by the host.
 
@@ -166,7 +166,7 @@ npx skills@latest update agent-memory
 To install every skill in this repository, choose the target agents interactively:
 
 ```bash
-npx skills@latest add t4sh/skills4sh --skill '*' --copy
+npx skills@latest add t4sh/skills4sh --skill '*'
 ```
 
 Remove a selected skill:
