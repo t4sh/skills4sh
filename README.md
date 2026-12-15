@@ -13,7 +13,7 @@ Each skill is an [Agent Skills](https://agentskills.io/specification) folder. Th
 | [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.1.0 |
 | [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 2.0.0 |
 | [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.0.0 |
-| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.0.0 |
+| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.0.1 |
 
 ## Start here: init-rulebook
 
@@ -78,7 +78,7 @@ These are plain [Agent Skills](https://agentskills.io/specification): folders wi
 npx skills@latest add t4sh/skills4sh --skill agent-memory
 ```
 
-Replace `agent-memory` with any skill name above. The interactive installer lets you choose the target agents. To browse the collection without installing:
+Replace `agent-memory` with any skill name above. Select the target agents and choose **Copy** if prompted for an installation method. To browse the collection without installing, run this command.
 
 ```bash
 npx skills@latest add t4sh/skills4sh --list

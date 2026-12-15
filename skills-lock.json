@@ -34,8 +34,8 @@
     "skill-architect": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "2.0.0",
-      "computedHash": "d3883f95c090a7646b5c0a954b1c71ffd9d39eab0134dc60a31c7ca342bd9ad0"
+      "version": "2.0.1",
+      "computedHash": "1598f1572253f65619228867a531dd3e81c0bbb7267302f4e8ba196e52f00824"
     }
   }
 }

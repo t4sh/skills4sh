@@ -8,6 +8,10 @@ Per-skill versions evolve independently from the package version. See [SECURITY.
 
 ## [Unreleased]
 
+### Fixed
+
+- Skill Architect 2.0.1 clarifies the Grok and OpenClaw installation examples. The README shows how to select a branch with a slash in its name and return to the default branch.
+
 ## [0.8.0] — 2026-11-21
 
 Skill versions in this release: `agent-memory` 3.0.0, `discord-harvest` 3.0.0, `eleventy-nunjucks` 1.1.0, `init-rulebook` 2.0.0, `localhost-screenshots` 4.0.0, `skill-architect` 2.0.0. The five major versions carry rewritten trigger descriptions; `localhost-screenshots` 4.0.0 also changes its comparison results and exit codes. `code-to-figma` and `figma-to-code` are no longer part of the package.
