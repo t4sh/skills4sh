@@ -81,6 +81,18 @@ module.exports = function (eleventyConfig) {
 };
 ```
 
+## Rendering Markdown data
+
+The `md` recipe returns a string. With default Nunjucks autoescaping, `{{ external.text | md }}` prints the generated tags. For a reviewed renderer, insert its HTML into a page body like this:
+
+```nunjucks
+{{ external.text | md | safe }}
+```
+
+Apply `safe` only to that renderer's output. Keep raw HTML disabled, retain the default link validation and review any plugins or custom renderers. Sanitize the rendered HTML if the pipeline can introduce untrusted markup. Do not use this pattern inside attributes or scripts. Never compile external input as template source or mark the original string safe.
+
+Verify the rendered page with `**bold** {{ 7 * 7 }} <em>raw</em>` as **data**. The output should contain a real `<strong>` element, literal braces and escaped `&lt;em&gt;` tags. If the generated paragraph is also escaped, check the final output filter before changing Markdown settings.
+
 ## Path filter — `normalize_path`
 
 > **Example deployment profile.** This section describes one project's deployment setup, not Eleventy or Nunjucks guidance. Load it only when the user asks for this kind of deployment work or the project already uses this pattern.

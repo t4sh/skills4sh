@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows; Eleventy v3 supports Node >=18, but a supported LTS (Node 22, 24, or 26) is recommended
 metadata:
   author: t4sh
-  version: "1.2.0"
+  version: "1.3.0"
   tags: 11ty, eleventy, eleventy-v3, build-awesome, build-awesome-v4, nunjucks, static-site, ssg, jamstack, tailwind, markdown-it, autoescape, xss-prevention, csp, design-tokens
 ---
 
@@ -72,7 +72,7 @@ Read paths from the active project config.
 
 **Macros and scope:** `{% import %}` does not inherit page scope by default. If macros read `page.*` / `site.*`, use `with context` or pass arguments explicitly (see `references/nunjucks-syntax.md`).
 
-**Markdown trust:** keep `html: false` for untrusted Markdown data. Nunjucks template source must be trusted: Markdown preprocessing executes before Markdown rendering, so `html: false` does not sandbox `.md` templates. Render untrusted text as data through the `md` filter; never compile it as Nunjucks source.
+**Markdown trust:** keep `html: false` for untrusted Markdown data. Nunjucks template source must be trusted: Markdown preprocessing executes before Markdown rendering, so `html: false` does not sandbox `.md` templates. Pass external Markdown as data. Follow [Rendering Markdown data](references/filters.md#rendering-markdown-data) to preserve formatting without compiling the input as template source.
 
 **Before adding a new filter:** inspect the project config and Nunjucks built-ins for an existing filter with the same role — common 11ty projects duplicate `where` with incompatible coercion across files.
 
@@ -109,7 +109,7 @@ Rules of thumb:
 
 - Apply the `safe` filter only to trusted, sanitized HTML (or to the output of `jsonScript` / `jsonCompact` inside `<script>` as documented in `references/filters.md`).
 - Stock Nunjucks 3 has no `{% autoescape %}` block tag. Keep environment autoescaping enabled; review custom extensions separately.
-- Markdown piped through a custom `md` filter is only as safe as `markdown-it`’s `html` flag — keep `html: false` for anything not fully trusted.
+- Keep `html: false` for external Markdown. Review plugins, link policy and the output context before trusting rendered HTML.
 - Autoescape covers HTML text and quoted attribute values only: shortcode output, unquoted attributes, `javascript:` URLs, and inline event handlers need `references/security-checklist.md` §1.
 
 Full Nunjucks tag and macro rules: `references/nunjucks-syntax.md`.
@@ -122,7 +122,7 @@ Full Nunjucks tag and macro rules: `references/nunjucks-syntax.md`.
 
 | File | Load when |
 |---|---|
-| [references/eleventy-config-api.md](references/eleventy-config-api.md) | v2→v3 migration, config skeletons, method signatures (`addFilter` / events / collections / server options), first-party plugins |
+| [references/eleventy-config-api.md](references/eleventy-config-api.md) | v2→v3 migration, config skeletons, method signatures (`addFilter` / events / collections / server options), first-party plugins, ignore and watch behavior |
 | [references/build-awesome-v4.md](references/build-awesome-v4.md) | Build Awesome v4 prerelease detection, migration gates, Node/Nunjucks/data changes |
 | [references/conventions.md](references/conventions.md) | New-project setup, Eleventy defaults, when to deviate |
 | [references/data-cascade.md](references/data-cascade.md) | Merge order, wrong value in a page or layout, `eleventyComputed`, pagination, worked traces |

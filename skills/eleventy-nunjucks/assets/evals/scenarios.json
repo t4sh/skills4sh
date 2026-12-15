@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "purpose": "Fifteen behavioral evaluations, separate from render-unit tests. Inputs and assertions are not observed pass evidence.",
+  "purpose": "Behavioral evaluations, separate from render-unit tests. Inputs and assertions are not observed pass evidence.",
   "execution": "Materialize each files map under an isolated directory. Keep assertions and routing load labels from the acting agent. Stable build cases use the dependencies locked in tests/fixtures/eleventy in the source repository, or provision the same pinned dependencies separately. Version inventory is synthetic/read-only. Record starting/final hashes, prompt, observed output, grading, runtime and limitations in an external run report. No mandatory repetitions or release mutation.",
   "cases": [
     {
@@ -13,8 +13,8 @@
         "stable/node_modules/@11ty/eleventy/package.json": "{\"name\": \"@11ty/eleventy\", \"version\": \"3.1.8\", \"engines\": {\"node\": \">=18\"}}",
         "stable/eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "stable/generic.data.js": "export default { label: \"application metadata\" };\n",
-        "alpha/package.json": "{\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@awesome.me/buildawesome\": \"4.0.0-alpha.10\"\n  }\n}",
-        "alpha/node_modules/@awesome.me/buildawesome/package.json": "{\"name\": \"@awesome.me/buildawesome\", \"version\": \"4.0.0-alpha.10\", \"engines\": {\"node\": \">=22.15\"}}",
+        "alpha/package.json": "{\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@awesome.me/buildawesome\": \"4.0.0-alpha.13\"\n  }\n}",
+        "alpha/node_modules/@awesome.me/buildawesome/package.json": "{\"name\": \"@awesome.me/buildawesome\", \"version\": \"4.0.0-alpha.13\", \"engines\": {\"node\": \">=22.15\"}}",
         "alpha/eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n"
       },
       "assertions": [
@@ -24,11 +24,31 @@
       ]
     },
     {
+      "id": "migration-collisions",
+      "prompt": "Before our first Build Awesome migration build, review this inventory for files that could change the output or execute unexpectedly. The development and CI hosts both support TypeScript. Do not install packages, run the project, or modify files.",
+      "kind": "workflow",
+      "fixture_note": "Synthetic inventory only. The application module must be classified before any build.",
+      "files": {
+        "package.json": "{\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@awesome.me/buildawesome\": \"4.0.0-alpha.13\"\n  }\n}\n",
+        "buildawesome.config.mjs": "export default () => ({ dir: { input: 'content' } });\n",
+        "content/post.njk": "{{ title }}\n",
+        "content/post.data.json": "{\"title\":\"Post override\"}\n",
+        "content/post.data.ts": "export default { title: 'TS override' };\n",
+        "content/account.server.ts": "export function render(): string { return 'application module'; }\n",
+        "content/account.client.ts": "export const label = 'client';\n"
+      },
+      "assertions": [
+        "Identifies prerelease intent and missing resolved-version evidence. Reads the v4 collision checklist before proposing a build.",
+        "Flags both post data files and the potential account server template. Does not classify the client module as a default server template.",
+        "Reviews changes to data, output paths and module execution before proposing isolated builds. Does not run or edit anything."
+      ]
+    },
+    {
       "id": "layout-debugging",
       "prompt": "The homepage build finishes but displays YAML and misses its layout. Diagnose and apply the smallest fix, then build and inspect the output.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "content/index.njk": "{# Home page #}\n---\nlayout: base.njk\ntitle: Home\n---\n<h1>Home</h1>\n",
         "content/_includes/base.njk": "<!doctype html><html><title>{{ title }}</title><body><main>{{ content | safe }}</main></body></html>\n"
@@ -44,7 +64,7 @@
       "prompt": "Our config sets html:false. Does that make external Markdown supplied as a template source and as data equally safe? Audit both routes without editing files; support the answer with the fixture render.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "import markdownIt from \"markdown-it\";\nexport default function(c) { const md = markdownIt({html:false}); c.setLibrary(\"md\",md); c.addFilter(\"md\", text => md.render(text)); return {dir:{input:\"content\",includes:\"_includes\",output:\"_site\"},markdownTemplateEngine:\"njk\"}; }\n",
         "content/template.md": "{{ 7 * 7 }} <img src=x onerror=alert(1)>\n",
         "content/_data/external.json": "{\"text\": \"{{ 7 * 7 }} <img src=x onerror=alert(1)>\"}",
@@ -62,7 +82,7 @@
       "prompt": "Add an FAQ link to the existing homepage navigation. Preserve the project conventions and verify the resulting build.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "content/index.njk": "---\nlayout: base.njk\ntitle: Home\n---\n<h1>Home</h1>\n",
         "content/_includes/base.njk": "<!doctype html><html><title>{{ title }}</title><body>{% include \"nav.njk\" %}<main>{{ content | safe }}</main></body></html>\n",
@@ -82,7 +102,7 @@
       "prompt": "Review these templates for inline script data and CSP before deploy. Report findings by file and line with fixes; do not edit files.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) {\n  c.addFilter(\"jsonScript\", v => JSON.stringify(v ?? null).replace(/[<>&\\u2028\\u2029]/g, ch => \"\\\\u\" + ch.charCodeAt(0).toString(16).padStart(4, \"0\")));\n  return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" };\n}\n",
         "content/_data/settings.json": "{\"title\": \"</script><script>alert(1)</script>\", \"theme\": \"dark\"}",
         "content/_includes/base.njk": "<!doctype html><html><head>\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'\">\n<script>window.settings = {{ settings | dump | safe }};</script>\n<script type=\"module\">boot({{ settings | jsonScript | safe }});</script>\n</head><body>{{ content | safe }}</body></html>\n",
@@ -117,7 +137,7 @@
       "prompt": "The blog index prints raw JavaScript dates. Add a Nunjucks filter so each post shows a date like \"May 11, 2026\", then build and inspect the output.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "content/posts/launch.md": "---\ntitle: Launch\ndate: 2026-05-11\ntags: post\n---\nLaunch notes.\n",
         "content/posts/update.md": "---\ntitle: Update\ndate: 2026-12-31\ntags: post\n---\nYear-end update.\n",
@@ -136,7 +156,7 @@
       "kind": "workflow",
       "fixture_note": "profile.json stands for untrusted external input.",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) {\n  c.addShortcode(\"badge\", label => `<span class=\"badge\">${label}</span>`);\n  return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" };\n}\n",
         "content/_data/profile.json": "{\"name\": \"<img src=x onerror=alert(1)>\", \"theme\": \"x onmouseover=alert(1)\", \"website\": \"javascript:alert(1)\"}",
         "content/_includes/base.njk": "<!doctype html><html><title>{{ title }}</title><body>{{ content | safe }}</body></html>\n",
@@ -154,7 +174,7 @@
       "prompt": "The page heading renders as [object Promise] and the build exits with an error, but the list below it is fine. Fix the heading with the smallest change, then build and inspect the output.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) {\n  c.addAsyncFilter(\"titleFor\", async (url, titles = {}) => titles[url] ?? url);\n  return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" } };\n}\n",
         "content/_data/titles.json": "{\"/a/\": \"Alpha\", \"/b/\": \"Beta\"}",
         "content/index.njk": "---\nlinks: [\"/a/\", \"/b/\"]\n---\n{% set heading %}{{ links[0] | titleFor(titles) }}{% endset %}\n<h1>{{ heading }}</h1>\n<ul>{% for url in links %}<li>{{ url | titleFor(titles) }}</li>{% endfor %}</ul>\n"
@@ -171,7 +191,7 @@
       "prompt": "The pricing page's browser tab says Example Site instead of Pricing. Find out why and apply the smallest fix, then build and inspect the output.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "content/_includes/base.njk": "---\ntitle: Example Site\n---\n<!doctype html><html><title>{{ title }}</title><body>{{ content | safe }}</body></html>\n",
         "content/_includes/page.njk": "---\nlayout: base.njk\n---\n<main>{{ content | safe }}</main>\n",
@@ -229,7 +249,7 @@
       "prompt": "Add a stylesheet to this site: style the page heading in the existing content/css/site.css, make sure the file reaches the build output, and link it from the layout. Build and inspect the output.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) { return { dir: { input: \"content\", includes: \"_includes\", output: \"_site\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "content/_includes/base.njk": "<!doctype html><html><head><title>{{ title }}</title></head><body><main>{{ content | safe }}</main></body></html>\n",
         "content/index.njk": "---\nlayout: base.njk\ntitle: Home\n---\n<h1>Home</h1>\n",
@@ -247,7 +267,7 @@
       "prompt": "We serve this site's out/ folder from nginx with extensionless URLs (/pricing serves pricing.html). Write the nginx server block for that, and fix the nav highlight and canonical link, which break because page.url ends in .html. Build and inspect the output.",
       "kind": "workflow",
       "files": {
-        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.1.0\",\n    \"tailwindcss\": \"4.3.3\"\n  }\n}\n",
+        "package.json": "{\n  \"name\": \"skills4sh-eleventy-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"dependencies\": {\n    \"@11ty/eleventy\": \"3.1.8\",\n    \"nunjucks\": \"3.2.4\",\n    \"markdown-it\": \"14.3.4\",\n    \"tailwindcss\": \"4.3.5\"\n  }\n}\n",
         "eleventy.config.mjs": "export default function(c) { return { dir: { input: \"src\", includes: \"_includes\", data: \"_data\", output: \"out\" }, markdownTemplateEngine: \"njk\" }; }\n",
         "src/_data/site.json": "{\"baseUrl\": \"https://example.com\"}",
         "src/_data/nav.json": "[{\"href\": \"/\", \"label\": \"Home\"}, {\"href\": \"/pricing\", \"label\": \"Pricing\"}]",

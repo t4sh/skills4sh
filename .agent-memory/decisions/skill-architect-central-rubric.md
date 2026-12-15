@@ -7,7 +7,7 @@ description: >-
 tags: [skill-architect, skill-authoring, rubric, anthropic, openai, multi-agent]
 source: craft-agent
 created: 2026-06-13
-updated: 2026-09-27
+updated: 2026-12-15
 status: active
 ---
 
@@ -15,7 +15,7 @@ status: active
 
 Use `skill-architect` as the stable portable skill creator/authoring skill and central planning/review layer for CWD/project/repository skill work.
 
-The pending package release promotes the skill to stable `1.0.0`; this is draft release state, not evidence of publication. Follow the current skill metadata and release runbook for the shipped version.
+The [v0.6.0 release](https://github.com/t4sh/skills4sh/releases/tag/v0.6.0) promoted the skill to stable `1.0.0`. Follow the current skill metadata and release runbook for the shipped version.
 
 ## Why
 

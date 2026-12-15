@@ -61,6 +61,8 @@ Do not document `page.inputPathDir` or `page.dir`: those canary-only values were
 
 - Check the build command before assuming a single config. [Alpha.13](https://github.com/11ty/buildawesome/releases/tag/v4.0.0-alpha.13) merges repeated `--config` files in argument order. Check uses of `configureFeatures({ collections: false })` before reading collections. Run the local CLI with `--version` and expect the package name before the version.
 - Check imports and browser bundles against [Nunjucks alpha.5](https://github.com/11ty/nunjucks/releases/tag/v4.0.0-alpha.5), now ESM. Keep its new `include … with` syntax out of stable v3 templates. Render representative includes and verify their output before migrating.
+- Check separately for [template and passthrough ignores](eleventy-config-api.md#ignore-and-watch-behavior). Change one ignored, explicitly copied asset and verify the alpha watcher updates it. Check incremental rebuilds after changing copy mappings.
+- Keep the built-in server unless the project depends on Browsersync. Alpha.13 accepts a server module via `setServerOptions`. Follow the [direct integration guide](https://www.11ty.dev/docs/server-browsersync/#use-browsersync-directly) when replacing the deprecated plugin.
 
 ## Alpha.11 and alpha.12 upgrade review
 
@@ -79,15 +81,24 @@ Done when the alpha build finishes without errors and every remaining warning is
 Before installing v4, search the full project—including hidden and ignored build inputs when the audit must prove absence—for existing files that match:
 
 ```text
+*.data.json
 *.data.js
 *.data.cjs
 *.data.mjs
+*.data.ts
+*.data.cts
+*.data.mts
 *.server.js
 *.server.cjs
 *.server.mjs
+*.server.ts
+*.server.cts
+*.server.mts
 ```
 
-Classify each result before migration. A pre-existing application module with one of these names may become an Eleventy data file or JavaScript template under v4.
+Check every runtime used in development and CI. TypeScript candidates depend on runtime support. Include custom data extensions such as `.data.yaml` when registered. Inspect `setDataFileNames`, older suffix or base-name overrides, and enabled template formats. Review matches before the first v4 build. A matching data file can supply new values and a server module may execute as a template. Never run an unreviewed module to classify it.
+
+Compare output paths and representative pages with the stable build in separate temporary directories. Check for new routes, missing pages and unexpected data overrides. Inspect the files directly. With alpha.13, `--to=json` can fail on a circular `page.rawInput` for server templates even when a normal build succeeds.
 
 ## Nunjucks migration review
 

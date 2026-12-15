@@ -312,6 +312,7 @@ describe("runUpstreamCheck", () => {
     });
     assert.equal(result.drift, false);
     const report = formatReport(result, "2026-11-21");
+    assert.doesNotMatch(report, /No drift/);
     assert.match(report, /## Could not verify/);
     assert.match(report, /`demo` — registry answered HTTP 502/);
     assert.match(report, /https:\/\/vendor\.dev\/blocked — HTTP 403/);
@@ -388,6 +389,38 @@ describe("CLI", () => {
     const lenient = run(["--root", root, "--no-links", "--json"]);
     assert.equal(lenient.status, 0);
     assert.equal(JSON.parse(lenient.stdout).pins[0].status, "out-of-sync");
+  });
+
+  test("strict mode distinguishes an outage from drift and verified recovery", async (t) => {
+    const root = await buildFixture({
+      ".github/upstream-pins.json": JSON.stringify({
+        pins: [{ name: "demo", registry: "npm", pinned: "1.2.0", files: ["skills/demo/SKILL.md"] }],
+        unverifiableLinks: [{ url: "https://skip.test.dev/help/", reason: "manual review" }],
+      }),
+      "skills/demo/SKILL.md": "Use 1.2.0. See https://vendor.dev/doc and https://skip.test.dev/help/setup",
+    });
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const probe = (registry, link, latest = "1.2.0") => {
+      const stub = `globalThis.fetch = async url => new Response(JSON.stringify({latest:"${latest}"}),
+        {status:url.includes("registry.npmjs.org") ? ${registry} : ${link}})`;
+      return spawnSync(process.execPath, ["--import", "data:text/javascript," + encodeURIComponent(stub),
+        SCRIPT, "--root", root, "--strict"], { encoding: "utf8" });
+    };
+    assert.equal(probe(200, 404).status, 1);
+    for (const args of [[503, 503], [503, 200], [200, 503]]) {
+      const outage = probe(...args);
+      assert.equal(outage.status, 3, outage.stderr || outage.stdout);
+      assert.doesNotMatch(outage.stdout, /No drift/);
+    }
+    assert.equal(probe(200, 503, "1.3.0").status, 1, "confirmed drift still needs attention");
+    const rollback = probe(200, 200, "1.1.9");
+    assert.equal(rollback.status, 1, "a registry rollback is still a version mismatch");
+    assert.match(rollback.stdout, /Pinned versions ahead of upstream/);
+    assert.match(rollback.stdout, /0 of 1 pins current/);
+    const recovered = probe(200, 200);
+    assert.equal(recovered.status, 0);
+    assert.match(recovered.stdout, /No drift/);
+    assert.match(recovered.stdout, /1 not checked/);
   });
 
   test("prints usage with --help", () => {

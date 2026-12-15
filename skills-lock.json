@@ -16,8 +16,8 @@
     "eleventy-nunjucks": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "1.2.0",
-      "computedHash": "03cdc479cbd5e50a4feceead82f2aabb775541bbc74f68e43483e0b4cbb3ddd4"
+      "version": "1.3.0",
+      "computedHash": "251ef7c2ebbf150c5441937734c9939aa8abaa38e7ca38487f4fae4081d6a663"
     },
     "init-rulebook": {
       "source": "t4sh/skills4sh",

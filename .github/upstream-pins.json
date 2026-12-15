@@ -20,8 +20,41 @@
       "files": [
         "skills/eleventy-nunjucks/SKILL.md",
         "skills/eleventy-nunjucks/references/build-awesome-v4.md",
-        ".security/eleventy-nunjucks.yaml"
+        ".security/eleventy-nunjucks.yaml",
+        "tests/fixtures/buildawesome/package.json"
       ]
+    },
+    {
+      "name": "nunjucks",
+      "registry": "npm",
+      "pinned": "3.2.4",
+      "files": [
+        "skills/eleventy-nunjucks/references/nunjucks-syntax.md",
+        "tests/fixtures/eleventy/package.json"
+      ]
+    },
+    {
+      "name": "@11ty/nunjucks",
+      "registry": "npm",
+      "tag": "alpha",
+      "pinned": "4.0.0-alpha.5",
+      "files": [
+        "skills/eleventy-nunjucks/references/build-awesome-v4.md",
+        "tests/fixtures/buildawesome/package.json"
+      ]
+    },
+    {
+      "name": "markdown-it",
+      "registry": "npm",
+      "tag": "v14-legacy",
+      "pinned": "14.3.4",
+      "files": ["tests/fixtures/eleventy/package.json"]
+    },
+    {
+      "name": "tailwindcss",
+      "registry": "npm",
+      "pinned": "4.3.5",
+      "files": ["tests/fixtures/eleventy/package.json", "CONTRIBUTING.md"]
     },
     {
       "name": "playwright",

@@ -8,7 +8,7 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 |-------|---------|-----------|
 | agent-memory | 3.1.0 | Yes |
 | discord-harvest | 3.0.1 | Yes |
-| eleventy-nunjucks | 1.2.0 | Yes |
+| eleventy-nunjucks | 1.3.0 | Yes |
 | init-rulebook | 2.0.1 | Yes |
 | localhost-screenshots | 4.0.1 | Yes |
 | skill-architect | 2.1.0 | Yes |
@@ -139,7 +139,7 @@ Risk tiers: **Low** — local file work and a bounded set of local commands. **M
 | Semantic versioning | All skills use semver in `metadata.version` |
 | Version in lock file | `skills-lock.json` pairs version with file hashes |
 | CI version-bump check | Validates version changes are accompanied by hash updates |
-| Upstream drift check | `.github/workflows/upstream-drift.yml` runs weekly (Mondays 06:40 UTC) and on manual dispatch. `bin/upstream-check.mjs` compares each version in `.github/upstream-pins.json` with its npm dist-tag or PyPI release, confirms the pinned string still appears in the files that state it, and checks external links in skill prose and `docs/`. Drift opens or updates one tracking issue; the check is not a pull-request gate. |
+| Upstream drift check | `.github/workflows/upstream-drift.yml` runs weekly (Mondays 06:40 UTC) and on manual dispatch. `bin/upstream-check.mjs` compares each version in `.github/upstream-pins.json` with its npm dist-tag or PyPI release, confirms the pinned string still appears in the files that state it, and checks external links in skill prose and `docs/`. Confirmed drift opens or updates one tracking issue. An incomplete check cannot close it. Independent weekly jobs run npm audit on each fixture lockfile with scripts disabled. These checks run outside pull requests. |
 
 ### AST08 — Poor Scanning
 
@@ -161,6 +161,7 @@ Risk tiers: **Low** — local file work and a bounded set of local commands. **M
 | Skill review workflow | Skill changes should go through PR review; branch protection recommended for team repos |
 | Supported versions | Clear table of which versions receive security updates |
 | Branch-protection drift detection | `.github/workflows/branch-protection-drift.yml` runs daily (06:15 UTC) and on every PR; asserts that the live protection config on `refs/heads/main` matches the checked-in expected state at `.github/branch-protection.expected.json`. Requires a `BRANCH_PROTECTION_TOKEN` secret (fine-grained PAT with `Administration: Read-only` — default `GITHUB_TOKEN` doesn't support that scope). Since v0.4.3 the workflow **fails hard** when the secret is absent (was previously skip-with-exit-0): once the check is in the required-status-checks list, silently passing on missing secret would be a bypass vector. Dependabot-triggered runs are the one exception — Dependabot has a separate secret store, so those skip cleanly. |
+| Required checks | All six GuardSkills scans on Node 22 and 24 and both settings checks are required. See the [branch protection contract](.github/BRANCH_PROTECTION.md). |
 | Signed commits enforced at branch level | `required_signatures: true` on `refs/heads/main` since v0.4.2. Every commit pushed to main must be GitHub-verified (SSH or GPG). Complements the release-time commit-signature check in `bin/release-check.mjs` by enforcing the invariant at *every* push, not just at publish. |
 
 ### AST10 — Cross-Platform Reuse
@@ -221,7 +222,7 @@ Audit cycles have repeatedly raised the items below as concerns; each has been i
 |---|---|
 | Symlinks in skill folders | The distribution check rejects symlinks before validating the extracted files. Copy full, regular files to the destination. |
 | **Hash comparison is not timing-safe (`===`)** | Constant-time comparison matters when an attacker can probe the comparison via timing (e.g., remote authentication oracles). Here, the comparison is between a locally-computed SHA-256 and a locally-cached lockfile value — no remote oracle exists, no probe vector. Standard string equality is correct. |
-| **Dependabot PRs skip branch-protection-drift verification** | The workflow has an intentional carve-out at [`branch-protection-drift.yml`](.github/workflows/branch-protection-drift.yml) when `github.actor == "dependabot[bot]"` because Dependabot has a separate secret store and can't see `BRANCH_PROTECTION_TOKEN`. Threat assessment: Dependabot has no write access to branch-protection settings, and the daily cron run (with the regular secret) catches any drift within 24 hours regardless of PR cadence. The skip is a usability tradeoff with no real security impact. If you want the check on Dependabot PRs anyway, add the secret to Settings → Secrets and variables → Dependabot. |
+| **Dependabot and settings checks** | [Branch protection](.github/workflows/branch-protection-drift.yml) and [repository settings](.github/workflows/repo-settings-drift.yml) skip their comparisons for Dependabot when its separate secret store lacks the relevant credentials. Daily runs verify both settings independently. |
 
 ## Security Scanning
 

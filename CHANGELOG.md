@@ -8,6 +8,20 @@ Per-skill versions evolve independently from the collection version. See [SECURI
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-15
+
+### Added
+
+- Eleventy Nunjucks 1.3.0 expands the Build Awesome migration checklist to cover JSON and TypeScript collisions, repeated configs and watcher differences. The guide explains how to check filesystem output when alpha.13 cannot serialize a server template. Eleventy 3.1.8 remains the stable default.
+- A separate Build Awesome fixture tests migration behavior without changing the stable renderer. Weekly checks audit all three fixture lockfiles and track Nunjucks, the 11ty fork, markdown-it v14 and Tailwind.
+- Branch protection now requires both Node jobs for each of the six skills and the repository settings check.
+
+### Fixed
+
+- The Markdown recipe shows where to render reviewed HTML while keeping external template expressions literal and raw tags escaped. The server instructions flag the deprecated Browsersync plugin.
+- The stable fixture and evaluation examples use markdown-it 14.3.4 and Tailwind 4.3.5. The previous direct Markdown pin had published security advisories.
+- Upstream checks keep existing drift issues open during network outages and report registry rollbacks as version mismatches. Dependabot workflow pin updates use the narrow validation path introduced by [PR #70](https://github.com/t4sh/skills4sh/pull/70).
+
 ## [0.9.0] — 2026-12-15
 
 ### Breaking changes
@@ -504,7 +518,8 @@ Tooling-hardening pack. Closes the meta-verification gap surfaced by the fresh-e
 ### Added
 - Initial public release of the `skills4sh` package.
 
-[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/t4sh/skills4sh/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/t4sh/skills4sh/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/t4sh/skills4sh/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/t4sh/skills4sh/compare/v0.7.0...v0.7.1
