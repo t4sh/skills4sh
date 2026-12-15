@@ -11,7 +11,7 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 | eleventy-nunjucks | 1.1.0 | Yes |
 | init-rulebook | 2.0.0 | Yes |
 | localhost-screenshots | 4.0.0 | Yes |
-| skill-architect | 2.0.0 | Yes |
+| skill-architect | 2.0.1 | Yes |
 
 ## Reporting a Vulnerability
 
