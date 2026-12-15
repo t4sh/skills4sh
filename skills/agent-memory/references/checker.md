@@ -5,7 +5,7 @@ Load this reference when Sync, Maintain, or Status needs the index compared with
 ## Run it
 
 ```text
-node <skill-directory>/assets/scripts/check-memory.mjs <project-root> [--json] [--today YYYY-MM-DD]
+node <skill-directory>/assets/scripts/check-memory.mjs <project-root> [--json] [--today YYYY-MM-DD] [--evidence-links]
 ```
 
 `<skill-directory>` is the directory that holds this skill's `SKILL.md`. `<project-root>` is the directory that contains `.agent-memory/`; the `.agent-memory/` path itself also works.
@@ -13,6 +13,7 @@ node <skill-directory>/assets/scripts/check-memory.mjs <project-root> [--json] [
 - The [script](../assets/scripts/check-memory.mjs) only reads. It never writes, renames, or deletes a file, makes no network call, has no dependencies, and does not follow symbolic links below the path it is given.
 - Pass `--today` when the task supplies the date; otherwise the script uses the local date.
 - Use `--json` to read counts and items reliably; the default output is text for people.
+- Add `--evidence-links` for the separate read-only audit of repo-relative Markdown destinations in active `decisions/` and `conventions/`. This is opt-in so existing Sync and Maintain checks keep their current exit behavior.
 - Do not install anything to make it run. If `node` is missing or older than 22, do the manual comparison.
 - The checker reports. Changes are still made by the operation that is running, under that operation's rules. Status and other read-only requests change nothing.
 
@@ -38,6 +39,8 @@ It reads `.agent-memory/index.yaml` and the frontmatter of every `.md` file in t
 | `id-mismatch`, `type-directory-mismatch`, `invalid-type` | `id` differs from the path, or `type` does not match the directory or the schema | Report it and ask whether to move the file or correct the field |
 | `invalid-status`, `invalid-date` | `status` is not `active` or `archived`, or a date is not a real `YYYY-MM-DD` date | Report it and ask before changing the file |
 | `memory-dir-missing` | There is no `.agent-memory/` | Follow the rule for a missing `.agent-memory/` in `SKILL.md` |
+| `evidence-link-missing` | An inline or reference-definition Markdown destination in an active decision or convention does not exist | Check the reported source line and target, then update the source only when confirmed |
+| `evidence-link-invalid` | The decoded destination contains a filesystem-invalid path character | Correct the destination or remove the link |
 
 Review items never change the exit code:
 
@@ -47,6 +50,10 @@ Review items never change the exit code:
 | `superseded-still-active` | Another file names this one in `supersedes`, and this one is still `active` | Maintain step 2: flag for archival |
 | `outside-type-directory` | A markdown file or directory sits outside the type directories and was not checked | A legacy flat file needs Migrate; otherwise report it |
 | `symlink-skipped` | A symbolic link was not followed | Check its target by hand if it should be memory. An index path covered by a skipped link is not reported as orphan because the checker cannot establish whether the file exists |
+| `evidence-link-outside-project` | A relative destination resolves outside the project root | Review manually; the checker does not inspect outside-project paths |
+| `evidence-link-symlink` | The destination traverses a symbolic link | Review manually; the checker does not follow it |
+
+The evidence-link pass recognizes single-line inline links and reference definitions, including angle-bracket destinations, escaped Markdown punctuation, and one level of balanced parentheses. It skips frontmatter, fenced and indented code, inline code, HTML comments, external URLs, and anchor-only links. It checks path existence only and does not validate URL fragments or Markdown heading anchors. Unsupported or ambiguous Markdown syntax should be checked by hand.
 
 The checker does not judge staleness by age, the 90-day review of archived entries, content overlap, session cleanup, or secrets. Maintain steps 2 to 4 still cover those.
 
@@ -72,3 +79,5 @@ Use this when the checker cannot run. It needs only file reads.
 3. A file whose `id` is not in the index is unindexed. Remove an entry as an orphan only when the path is confirmed absent. Preserve entries under skipped links or uninspected directories and list them for review.
 4. For each remaining pair, compare the entry's `type`, `title`, and `status` with the file's frontmatter. A difference means the file was updated externally.
 5. While the frontmatter is open, check it against the [schema](templates.md#memory-file-frontmatter-schema): required fields present, `id` equal to the path, `type` matching the directory, `status` either `active` or `archived`, and dates in `YYYY-MM-DD`.
+
+For the evidence-link audit without Node.js, inspect only active decision and convention files. Record each inline or reference-definition Markdown destination with its source line, ignore external URLs and anchor-only links, and resolve relative paths from the memory file's directory. Report missing in-project targets. Mark targets that leave the project or traverse symbolic links as unchecked. Do not inspect paths outside the checkout or follow symbolic links.

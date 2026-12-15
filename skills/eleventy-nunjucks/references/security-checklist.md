@@ -109,14 +109,10 @@ Canonical XSS, CSP, passthrough, and secrets audit for Eleventy + Nunjucks sites
   ```
 
 - [ ] **`frame-ancestors` is delivered as an HTTP header, not via `<meta>`.**
+  In the browser's Network panel, reload the deployed page and inspect the final document response. Find the enforced `Content-Security-Policy` header and check the `frame-ancestors` directive against the intended framing policy. Inspect the site's host, CDN or server configuration. A meta tag or report-only policy cannot enforce this directive. For nginx deployments only, check the relevant server or location block and whether `always` covers the intended responses.
   ```bash
-  # In <meta> — silently ignored per CSP3, security theater
-  grep -rnE 'Content-Security-Policy[^"]*frame-ancestors' src/
-  # Expected: zero results
-  
-  # In nginx — required
+  # Optional nginx configuration check
   grep -E "frame-ancestors" /etc/nginx/conf.d/*.conf
-  # Expected: present and `always` flag set
   ```
 
 - [ ] **`X-Frame-Options: DENY` as legacy fallback.**

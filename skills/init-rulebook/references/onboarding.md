@@ -93,8 +93,10 @@ An unqualified `init-rulebook: update` refreshes the **installed skill** from it
 
 | Surface | Procedure |
 |---|---|
-| Installed `init-rulebook` skill | Identify its install directory and source. Compare local files with the incoming release. Use the chosen installer to verify and copy the published skill into that directory; preserve or review local edits before replacement. Reload the host so it discovers the updated instructions. |
+| Installed `init-rulebook` skill | Identify its install directory and source. Compare the complete incoming folder in a temporary location with the installed copy. Preserve local edits and resolve differences before replacing any file. Reload the host so it discovers the updated instructions. |
 | Git-managed user rulebook | Inspect the checkout and dirty state. Use its documented update path; for a clean Git checkout, a fast-forward-only pull is appropriate when authorized. Preserve local changes and stop on divergence or conflicts. Do not overwrite personal rules with the public example. |
 | Startup pointer or dotfiles link | Re-run `link-dot-files` for the changed source path, then `status`. |
 
-Use the installation's recorded GitHub repository and skill subdirectory or published package source. Verify the destination and preview the replacement through its installer. A skill update replaces only the installed skill folder; keep the rulebook and host pointer intact. Never run a broad dotfiles update to refresh this skill. Follow repository-level installation documentation for installer commands.
+Use the recorded GitHub repository, skill subdirectory and ref. If the old source was the retired npm package, use [skills4sh on GitHub](https://github.com/t4sh/skills4sh) and `skills/init-rulebook/`. Use the Skills CLI in copy mode or copy that entire folder from a verified release. A branch can move. If offline, report the comparison as a preview and leave source currency unverified.
+
+For a skill update, keep the rulebook and startup pointer intact. For `update rules`, ignore incoming skill files and examine only the rulebook checkout. If it is dirty, identify the local edits and agree how to preserve them before integrating updates. Never update the entire dotfiles repository as a shortcut.

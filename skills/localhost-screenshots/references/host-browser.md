@@ -13,6 +13,8 @@ An agent that drives a browser only through tools sees the page after the browse
 | Immediately before each capture | Read the URL again | The page did not navigate away after load (script, meta refresh, a click during interaction) |
 | On any non-local URL | Take no capture, or delete the one just taken; navigate the tab back to a local page or close it; report the host that was reached | Nothing from another site is saved or described as the app |
 
+Check the final main document for this navigation, excluding redirects and subresources. A local URL can serve an unexpected 404. Reject an unexpected status even if the layout looks correct. For a requested 404, verify that response and its error content. When the tool omits HTTP status, require a route-specific heading, landmark or error message, record the observed signal and say that status was unavailable. A loaded shell or generic title is insufficient. Stop if the expected signal is absent.
+
 Limits to state in the report when they apply:
 
 - **The external page loaded.** By the time a non-local final URL is detected, the browser has already requested and rendered that page in the user's browser profile. Say so; do not describe the navigation as blocked.

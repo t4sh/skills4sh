@@ -4,7 +4,7 @@
 
 skill:
   name: agent-memory
-  version: "3.0.0"
+  version: "3.1.0"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,16 +13,16 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: 86e4b7f26ff150446a12b8a22fbdbbfca732862695dbde5f37ac0461b14cbbc7
+    assets/evals/scenarios.json: eedd1a35afaf41733d092db23a43a7b243a0b02d74d9ecf30f863c806d60bafa
     assets/icon.svg: 79f4b8ad729980ed8165476de9c531adbfa4540260b7dc8cd7ddc326ad5ada1a
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/agent-pointers.md: 5c3b46a7d0165ef848f496c596485e209ed5f3e6400da40cf7f1f1c2a45af209
+    references/agent-pointers.md: 6e4a5d70cca04532ac6fce29435f3b93d8c3305098f266beb9d4786127ab1c98
     references/templates.md: beea01a76f9f37d215f6ceaa309ea332189819e2881e7510022ac80d2ec6de64
     references/troubleshooting.md: c015e0e8b28b8dc0e7464c97006ca01821dc9ae7938572569369bbeed000f8e4
-    SKILL.md: 2d9b95087c24423de676b8b092fdbdaa3b5243fdb31b11e12e17557b5e0e1c13
+    SKILL.md: 2a82cb090217b6dbdece21ec5c0416681813adbc758662f5758245e8022b8029
     agents/openai.yaml: cd70fe1c567806f7c1c3786b2c0c435ae2a473c7225e48edd92310c513fcf4fc
-    assets/scripts/check-memory.mjs: 5bcbc88d70462a9b1b6b77dcf1979bdefc89f981c89ac8179d96ee79c39471ff
-    references/checker.md: 9e04415a6fd4550035deca12eefea5bb93cd5f30c9a41a7359f157ddbdbc5c6c
+    assets/scripts/check-memory.mjs: 868893b8e00aed77f28bfa8b921c6c918a8abbf7a0e6ec33ecbd823c3d727782
+    references/checker.md: 3b2d57ae1f04b44d6d25ceb7c19dba451672762950ebdf0705ca78174ee1f61b
 permissions:
   alwaysAllow: []
   rationale: "No always-allowed permissions; all tool use is gated by user approval at runtime"

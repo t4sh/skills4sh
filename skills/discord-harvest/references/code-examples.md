@@ -209,6 +209,10 @@ download_staged() {
   # STAGED_LIST holds one approved record per line: kind<TAB>url<TAB>original_filename,
   # where kind is images or files.
   local list="$1" harvest_folder="$2" kind url original failures=0
+  if [[ ! -f "$list" || ! -r "$list" ]]; then
+    echo "FAILED: approved staging list is missing or unreadable" >&2
+    return 1
+  fi
   while IFS=$'\t' read -r kind url original || [[ -n "$kind" ]]; do
     case "$kind" in
       images|files) ;;
@@ -218,7 +222,7 @@ download_staged() {
       echo "FAILED: $(redact_cdn_url "$url")" >&2
       failures=$((failures + 1))
     }
-  done < "$list"
+  done < "$list" || return 1
   [[ "$failures" -eq 0 ]]
 }
 ```

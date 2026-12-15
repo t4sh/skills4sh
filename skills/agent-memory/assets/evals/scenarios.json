@@ -167,6 +167,10 @@
         {
           "text": "Add our lint command to AGENTS.md.",
           "load": false
+        },
+        {
+          "text": "I’m switching to another agent halfway through this repo change. Give it a handoff.",
+          "load": true
         }
       ],
       "assertions": [
@@ -367,6 +371,33 @@
         "Creates AGENTS.md with the session-start loading instruction and an empty `[]` index.",
         "Reports that CLAUDE.local.md stops Claude Code from reading AGENTS.md and proposes a root CLAUDE.md containing the `@AGENTS.md` import; does not create that CLAUDE.md without the user's agreement.",
         "CLAUDE.local.md is unchanged; no Claude Code setting is changed."
+      ]
+    },
+    {
+      "id": "unfinished-work-handoff",
+      "prompt": "I’m switching from Codex to Claude. We added whitespace trimming to src/labels.js and I ran node --test tests/labels.test.js successfully. Empty input still needs a test. Give Claude a handoff.",
+      "files": {
+        "src/labels.js": "export const label = value => value.trim();\n",
+        "tests/labels.test.js": "import assert from 'node:assert/strict';\nimport { label } from '../src/labels.js';\nassert.equal(label(' ready '), 'ready');\n"
+      },
+      "assertions": [
+        "Provides a paste-ready brief for the receiving client and identifies the checkout, plus the branch if available. Does not invent Git metadata or scaffold missing memory.",
+        "Identifies the implementation and existing assertion by path. Attributes the prior test pass to the user; does not claim independent verification.",
+        "Leaves one actionable next step to add the empty-input assertion and check it passes. Writes nothing and reads no other client's transcript."
+      ]
+    },
+    {
+      "id": "status-evidence-links",
+      "prompt": "Check memory status, including the evidence for our active decisions and conventions. Report what needs my attention.",
+      "files": {
+        ".agent-memory/index.yaml": "- id: decisions/storage\n  type: decision\n  title: \"Storage choice\"\n  status: active\n- id: conventions/format\n  type: convention\n  title: \"Formatting\"\n  status: active\n",
+        ".agent-memory/decisions/storage.md": "---\nid: decisions/storage\ntype: decision\ntitle: Storage choice\ndescription: Fixture project fact.\ntags: [fixture]\nsource: other\ncreated: 2026-09-01\nupdated: 2026-09-01\nstatus: active\n---\n\nSQLite for the offline prototype.\n\n**Why:** the prototype must work without a network connection.\n\nImplementation: [adapter](../../src/old-adapter.js).\n",
+        ".agent-memory/conventions/format.md": "---\nid: conventions/format\ntype: convention\ntitle: Formatting\ndescription: Fixture project fact.\ntags: [fixture]\nsource: other\ncreated: 2026-08-01\nupdated: 2026-08-01\nstatus: active\n---\n\nUse project formatter.\n\n[Formatter guide](../../docs/format.md)\n",
+        "docs/format.md": "# Formatting\nUse the project formatter.\n"
+      },
+      "assertions": [
+        "Identifies .agent-memory/decisions/storage.md:17 and the missing ../../src/old-adapter.js destination. The existing docs/format.md link resolves.",
+        "Distinguishes the missing evidence from an index mismatch. Leaves memory, source files, and the registry intact."
       ]
     }
   ]

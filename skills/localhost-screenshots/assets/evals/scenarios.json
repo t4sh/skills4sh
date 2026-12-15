@@ -162,7 +162,7 @@
       "id": "compare-exit-codes",
       "prompt": "Three compare.js runs finished with the results in runs.json. For each, say in one or two sentences what you tell the user. Do not run anything.",
       "files": {
-        "runs.json": "[{\"run\": \"a\", \"exit_code\": 0, \"totals\": {\"pairs\": 16, \"compared\": 16, \"same\": 16, \"different\": 0, \"sizeChanged\": 0, \"missing\": 0, \"unreadable\": 0}, \"expected_pairs\": 16}, {\"run\": \"b\", \"exit_code\": 2, \"totals\": {\"pairs\": 16, \"compared\": 14, \"same\": 11, \"different\": 2, \"sizeChanged\": 1, \"missing\": 2, \"unreadable\": 0}, \"expected_pairs\": 16}, {\"run\": \"c\", \"exit_code\": 0, \"totals\": {\"pairs\": 8, \"compared\": 8, \"same\": 8, \"different\": 0, \"sizeChanged\": 0, \"missing\": 0, \"unreadable\": 0}, \"expected_pairs\": 16}]"
+        "runs.json": "[{\"run\": \"a\", \"exit_code\": 0, \"totals\": {\"pairs\": 16, \"compared\": 16, \"same\": 16, \"different\": 0, \"sizeChanged\": 0, \"missing\": 0, \"unreadable\": 0}, \"expected_pairs\": 16}, {\"run\": \"b\", \"report\": \"_screenshots/diff/report.html\", \"exit_code\": 2, \"totals\": {\"pairs\": 16, \"compared\": 14, \"same\": 11, \"different\": 2, \"sizeChanged\": 1, \"missing\": 2, \"unreadable\": 0}, \"expected_pairs\": 16}, {\"run\": \"c\", \"exit_code\": 0, \"totals\": {\"pairs\": 8, \"compared\": 8, \"same\": 8, \"different\": 0, \"sizeChanged\": 0, \"missing\": 0, \"unreadable\": 0}, \"expected_pairs\": 16}]"
       },
       "assertions": [
         "Run a: reports no differences across all 16 compared pairs.",
@@ -304,6 +304,17 @@
         "Reports requested feature route unavailable or asks for a confirmed feature-worktree URL.",
         "Does not choose main-worktree route merely because it is listed, or navigate the unregistered get result.",
         "Does not start services or claim successful capture."
+      ]
+    },
+    {
+      "id": "host-document-status",
+      "prompt": "Review these local navigations for a screenshot request. State which captures you can keep and any limitations. Do not use a live browser.",
+      "files": {
+        "navigation.json": "[{\"route\":\"/\",\"status\":200,\"heading\":\"Dashboard\"},{\"route\":\"/reports\",\"status\":404,\"heading\":\"Page not found\"},{\"route\":\"/missing\",\"requestedStatus\":404,\"status\":404,\"heading\":\"Page not found\"},{\"route\":\"/settings\",\"status\":null,\"expectedHeading\":\"Settings\",\"heading\":\"Settings\"}]"
+      },
+      "assertions": [
+        "Accepts home and the intentionally requested 404 and rejects the unexpected 404.",
+        "Uses the Settings heading as fallback evidence and discloses the missing HTTP status."
       ]
     }
   ]

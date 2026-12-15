@@ -500,7 +500,7 @@ test('pinned Playwright version is the same everywhere it is stated', () => {
     assert.ok(found.length, `${file} states no pin`);
     for (const pin of found) pins.add(pin);
   }
-  assert.deepEqual([...pins], ['1.65.1']);
+  assert.deepEqual([...pins], ['1.66.0']);
 });
 
 // Opt-in proof against a real browser; skipped unless a real Playwright install is supplied.

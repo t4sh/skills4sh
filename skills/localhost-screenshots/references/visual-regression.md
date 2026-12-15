@@ -130,7 +130,7 @@ The two captures differ in port. Keep routes, breakpoints, viewport sizes, and s
 
 Save as `.github/workflows/visual-regression.yml`. Do not write Playwright `storageState` files under `_screenshots/`; they contain plaintext cookies/localStorage and must not be uploaded as artifacts.
 
-Copy the skill's whole `assets/scripts/` folder into the repository as `scripts/visual/` (the scripts require `local-guard.js` from their own folder), and add `playwright`, `pixelmatch`, and `pngjs` at the pinned versions to the project's dev dependencies. Both branches need them: on the pull request that introduces the setup the baseline steps have nothing to run, so merge the setup first. The compare step warns on visual differences (exit 1) and fails the job on incomplete comparisons or setup errors (exit 2). Action majors and the Node.js line were checked on 2026-11-21: `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7, `actions/github-script` v9, and Node.js 24 (LTS; Node.js 20 reached end of life on 2026-04-30, and Playwright 1.65 lists 22, 24, or 26). Pin each action to a commit SHA where the repository's policy requires it.
+Copy the skill's whole `assets/scripts/` folder into the repository as `scripts/visual/` (the scripts require `local-guard.js` from their own folder), and add `playwright`, `pixelmatch`, and `pngjs` at the pinned versions to the project's dev dependencies. Both branches need them: on the pull request that introduces the setup the baseline steps have nothing to run, so merge the setup first. Start with a clean workspace. The compare step refuses an existing diff directory and checks both reports against the capture counts. It warns on visual differences (exit 1) and fails the job on incomplete comparisons or setup errors (exit 2). Action majors and the Node.js line were checked on 2026-11-21: `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7, `actions/github-script` v9, and Node.js 24 (LTS; Node.js 20 reached end of life on 2026-04-30, the 1.65 Playwright matrix listed 22, 24, or 26). Pin each action to a commit SHA where the repository's policy requires it.
 
 ```yaml
 name: Visual Regression
@@ -200,15 +200,33 @@ jobs:
       # ── Diff and report ──
       - name: Compare
         run: |
-          set +e
-          node scripts/visual/compare.js --before _screenshots/before --after _screenshots/after --out _screenshots/diff
-          code=$?
+          set -eu
+          # Refuse an existing directory, including a previous run's reports.
+          mkdir _screenshots/diff
+          code=0
+          node scripts/visual/compare.js --before _screenshots/before --after _screenshots/after --out _screenshots/diff || code=$?
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          test -s _screenshots/diff/report.html
+          node - "$code" <<'JS'
+          const assert = require('node:assert/strict');
+          const before = require('./_screenshots/before/capture.json');
+          const after = require('./_screenshots/after/capture.json');
+          const { totals: t, results } = require('./_screenshots/diff/report.json');
+          assert.ok(Number.isInteger(before.expected) && before.expected > 0);
+          assert.equal(after.expected, before.expected);
+          assert.equal(t.pairs, before.expected);
+          assert.equal(t.compared, t.pairs);
+          assert.equal(results.length, t.pairs);
+          for (const key of ['missing', 'unreadable', 'captureFailed', 'routeMismatches']) assert.equal(t[key], 0);
+          for (const [key, status] of [['same', 'same'], ['different', 'different'], ['sizeChanged', 'size-changed']]) {
+            assert.equal(t[key], results.filter(r => r.status === status).length);
+          }
+          assert.equal(t.same + t.different + t.sizeChanged, t.pairs);
+          assert.equal(Number(process.argv[2]), t.same === t.pairs ? 0 : 1);
+          JS
           if [ "$code" -eq 1 ]; then
-            echo "::warning::Visual differences found; see the visual-regression-report artifact"
-            exit 0
+            echo "::warning::Visual differences found. See the visual-regression-report artifact."
           fi
-          # Exit 2 means the capture/comparison was incomplete and must fail CI.
-          exit "$code"
 
       - name: Upload artifacts
         if: always()
@@ -219,7 +237,7 @@ jobs:
           retention-days: 14
 
       - name: Comment on PR
-        if: always()
+        if: success()
         uses: actions/github-script@v9
         with:
           script: |

@@ -8,12 +8,12 @@ Each skill is an [Agent Skills](https://agentskills.io/specification) folder. Th
 
 | Skill | What it helps you do | Version |
 |-------|---------------------|---------|
-| [agent-memory](skills/agent-memory/) | Share project decisions, rationale, conventions, and handoffs across developers and agents through Git | 3.0.0 |
-| [discord-harvest](skills/discord-harvest/) | Archive Discord images and attachments, and catalog shared links, using authorized bot access or supplied exports | 3.0.0 |
-| [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.1.0 |
-| [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 2.0.0 |
-| [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.0.0 |
-| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.0.1 |
+| [agent-memory](skills/agent-memory/) | Share project decisions, rationale, conventions, and handoffs across developers and agents through Git | 3.1.0 |
+| [discord-harvest](skills/discord-harvest/) | Archive Discord images and attachments, and catalog shared links, using authorized bot access or supplied exports | 3.0.1 |
+| [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.2.0 |
+| [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 2.0.1 |
+| [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.0.1 |
+| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.0.2 |
 
 ## Start here: init-rulebook
 
@@ -57,6 +57,8 @@ Preserve decisions, rationale, conventions, and handoffs as reviewable Markdown 
 Memory belongs to the project. Branches can carry exploratory thinking; review and merge establish what the team accepts. For work spanning repositories, record relevant context in each project and reference shared decisions deliberately. The skill does not automatically synchronize memory between repositories or provide per-person access controls.
 
 > Try: “Save why we chose this approach in project memory so the next developer and their agent can continue from here.”
+
+For a mid-task switch, ask “Give Claude a handoff for this checkout.” The reply identifies the working files, the last check and its result, and the next action. Ask to save it if the project needs a lasting record.
 
 ### skill-architect — make skills easier to find, follow, and verify
 

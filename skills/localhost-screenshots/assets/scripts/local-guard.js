@@ -163,7 +163,7 @@ function assertLocalPage(page) {
   if (!isLocalUrl(page.url())) throw refusal('Refusing non-localhost final URL', page.url());
 }
 
-const PLAYWRIGHT_MISSING = 'Missing dependency: playwright. Install it in the project you run this command from (neither playwright nor @playwright/test resolved; for example npm install --save-dev playwright@1.65.1), then rerun from that project root.';
+const PLAYWRIGHT_MISSING = 'Missing dependency: playwright. Install it in the project you run this command from (neither playwright nor @playwright/test resolved; for example npm install --save-dev playwright@1.66.0), then rerun from that project root.';
 
 // Resolves from the invoking project first so a globally installed skill uses the project's
 // Playwright, then from beside the scripts. Either package works: a project that has only

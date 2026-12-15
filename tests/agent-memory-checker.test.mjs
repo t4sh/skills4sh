@@ -185,6 +185,134 @@ test('index entry without a file is an error', () => {
   });
 });
 
+test('checks links in active decisions and conventions with source lines', () => {
+  const body = [
+    '---',
+    'id: decisions/storage',
+    'type: decision',
+    'title: "Title of decisions/storage"',
+    'description: Fixture fact.',
+    'tags: [fixture]',
+    'source: other',
+    'created: 2026-08-01',
+    'updated: 2026-08-02',
+    'status: active',
+    '---',
+    '',
+    '[good](../../docs/guide.md#setup)',
+    '[`scripts/foo`](../../docs/guide.md)',
+    '[escaped](../../docs/a\\(draft\\).md)',
+    '[angle](<../../docs/a path.md>)',
+    '[missing](../../docs/missing.md)',
+    '[outside](../../../outside.md)',
+    '[unfinished](../../docs/unfinished.md',
+    '[external](https://example.test/missing)',
+    '[anchor](#decision)',
+    '`[inline code](../../docs/code.md)`',
+    '````md',
+    '[fenced code](../../docs/fenced.md)',
+    '```',
+    '````',
+    '[reference link][guide]',
+    '[guide]: <../../docs/missing-reference.md> "title"',
+    '',
+  ].join('\n');
+  const files = cleanProject({
+    '.agent-memory/index.yaml': `${indexEntry('decisions/storage')}\n${indexEntry('context/sprint')}`,
+    '.agent-memory/decisions/storage.md': body,
+    'docs/guide.md': '# Guide\n',
+    'docs/a(draft).md': '# Escaped path\n',
+    'docs/a path.md': '# Angle path\n',
+  });
+  withProject(files, (root) => {
+    const { status, report } = runJson(root, ['--evidence-links']);
+    assert.equal(status, 1);
+    assert.deepEqual(report.errors.filter((item) => item.code.startsWith('evidence-link-')).map(({ code, line, target }) => [code, line, target]), [
+      ['evidence-link-missing', 17, '../../docs/missing.md'],
+      ['evidence-link-missing', 28, '../../docs/missing-reference.md'],
+    ]);
+    assert.deepEqual(report.review.filter((item) => item.code === 'evidence-link-outside-project').map(({ line, target }) => [line, target]), [[18, '../../../outside.md']]);
+  });
+});
+
+test('evidence-link checking is opt-in and outside-project links remain review items', () => {
+  const files = cleanProject({
+    '.agent-memory/decisions/storage.md': memoryFile('decisions/storage') + '[outside](../../../outside.md)\n',
+  });
+  withProject(files, (root) => {
+    assert.equal(runJson(root).status, 0, 'existing index-check exit contract is unchanged');
+    const { status, report } = runJson(root, ['--evidence-links']);
+    assert.equal(status, 0);
+    assert.deepEqual(report.errors.filter((item) => item.code.startsWith('evidence-link-')), []);
+    assert.deepEqual(report.review.filter((item) => item.code === 'evidence-link-outside-project').map((item) => item.target), ['../../../outside.md']);
+  });
+});
+
+test('reports decoded filesystem-invalid destinations and keeps reference-definition line numbers', () => {
+  const source = memoryFile('decisions/storage') + '\n\n[guide]\n\n[guide]: ../../docs/%00.md\n';
+  const files = cleanProject({
+    '.agent-memory/decisions/storage.md': source,
+  });
+  withProject(files, (root) => {
+    const { status, report } = runJson(root, ['--evidence-links']);
+    assert.equal(status, 1);
+    assert.deepEqual(report.errors.filter((item) => item.code.startsWith('evidence-link-')).map(({ code, line }) => [code, line]), [
+      ['evidence-link-invalid', 18],
+    ]);
+  });
+});
+
+test('an unfinished link with repeated escapes does not stall checking the next link', () => {
+  const files = cleanProject({
+    '.agent-memory/decisions/storage.md': memoryFile('decisions/storage')
+      + '\n[unfinished](../../docs/' + '\\!'.repeat(64) + '\n[next](../../docs/missing\\!.md)\n',
+  });
+  withProject(files, root => {
+    const result = spawnSync(process.execPath, [SCRIPT, root, '--json', '--evidence-links'], {
+      encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1);
+    assert.deepEqual(JSON.parse(result.stdout).errors.map(error => error.target), ['../../docs/missing!.md']);
+  });
+});
+
+test('accepts apostrophes inside a double-quoted inline-link title', () => {
+  const files = cleanProject({
+    '.agent-memory/decisions/storage.md': memoryFile('decisions/storage') + `\n[missing](../../docs/missing-title.md "it's a title")\n`,
+  });
+  withProject(files, (root) => {
+    const { status, report } = runJson(root, ['--evidence-links']);
+    assert.equal(status, 1);
+    assert.deepEqual(report.errors.filter((item) => item.code.startsWith('evidence-link-')).map(({ code, line, target }) => [code, line, target]), [
+      ['evidence-link-missing', 15, '../../docs/missing-title.md'],
+    ]);
+  });
+});
+
+test('checks only active decisions and conventions and skips symbolic-link targets', (t) => {
+  const files = cleanProject({
+    '.agent-memory/index.yaml': `${indexEntry('decisions/storage', { status: 'archived' })}\n${indexEntry('conventions/format')}\n${indexEntry('references/source')}\n${indexEntry('context/sprint')}`,
+    '.agent-memory/decisions/storage.md': memoryFile('decisions/storage', { status: 'archived' }) + '[missing](../../missing.md)\n',
+    '.agent-memory/conventions/format.md': memoryFile('conventions/format') + '[linked](../../shared/current.md)\n',
+    '.agent-memory/references/source.md': memoryFile('references/source') + '[missing](../../missing.md)\n',
+    'shared/current.md': '# Current\n',
+  });
+  withProject(files, (root) => {
+    try {
+      symlinkSync(join(root, 'shared'), join(root, 'linked-shared'));
+    } catch {
+      t.skip('symbolic links are not available on this platform');
+      return;
+    }
+    writeFileSync(join(root, '.agent-memory/conventions/format.md'), memoryFile('conventions/format') + '[linked](../../linked-shared/current.md)\n');
+    const { status, report } = runJson(root, ['--evidence-links']);
+    assert.equal(status, 0, JSON.stringify(report.errors));
+    assert.deepEqual(report.errors.filter((item) => item.code.startsWith('evidence-link-')), []);
+    assert.deepEqual(report.review.filter((item) => item.code === 'evidence-link-symlink').map(({ line, target }) => [line, target]), [[14, '../../linked-shared/current.md']]);
+  });
+});
+
 test('index type, title, or status that differs from the frontmatter is an error per field, counted once per file', () => {
   const files = cleanProject({
     '.agent-memory/decisions/storage.md': memoryFile('decisions/storage', { status: 'archived', title: '"Storage, revised"' }),
@@ -419,6 +547,16 @@ test('symbolic links are reported and never followed', (t) => {
   });
 });
 
+test('--today preserves years below 0100 and checks their actual leap days', () => {
+  withProject(cleanProject(), (root) => {
+    for (const today of ['0001-01-01', '0004-02-29', '0099-12-31']) {
+      const result = run([root, '--json', '--today', today]);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(JSON.parse(result.stdout).today, today);
+    }
+  });
+});
+
 test('usage errors exit 2 with a message on stderr and nothing on stdout', () => {
   withProject(cleanProject(), (root) => {
     for (const [args, message] of [
@@ -427,6 +565,7 @@ test('usage errors exit 2 with a message on stderr and nothing on stdout', () =>
       [[join(root, '.agent-memory', 'index.yaml')], /not a directory/],
       [[root, root], /only one path/],
       [[root, '--today', '2026-02-30'], /--today needs a valid YYYY-MM-DD date/],
+      [[root, '--today', '0099-02-29'], /--today needs a valid YYYY-MM-DD date/],
       [[root, '--today'], /--today needs a valid YYYY-MM-DD date/],
     ]) {
       const result = run(args);

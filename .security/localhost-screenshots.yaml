@@ -4,7 +4,7 @@
 
 skill:
   name: localhost-screenshots
-  version: "4.0.0"
+  version: "4.0.1"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,7 +13,7 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: 260fb00c7cc2ee6f182604b875fb14af0812de44eb77a68fa469f1bd321d59bd
+    assets/evals/scenarios.json: a1e54e42124bd2708ef62f303b9d00b55dc32462c0a7c9ab4c1fe546bf5a6bb0
     assets/icon.svg: 49037d73733ff677e6ff86ec7873cc2a6fa3535476c3c4938c88334b14112c56
     assets/scripts/multi-breakpoint.js: 747c5294c61cdd1815a6412a73a0c8b53b49d7f82904f0237ad0c7ef5f2371d2
     assets/scripts/package.json: 8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a
@@ -22,16 +22,16 @@ integrity:
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
     references/ai-snapshots.md: 1fcb3e36896bc9a6ea43bad419a446880196f9564a49eb98747224abd002560a
     references/interaction-templates.md: 20957db40efee06534a4cf403e5b47fb4458a4b325e16f3b15574804cb30c9cf
-    references/portless.md: f5f5617b4bf79a6f18fe7c1c7cdb5a0f9d3129b2952b0f4472198ea6b176e838
-    references/playwright-patterns.md: 23dfdbb9632bf71101519b97fbd9bf1da063a36634abb790e12d18fa6436dd93
+    references/portless.md: f42a947a92b41ac4420b84430a0b05c378ade58169a973f35518258de0934d6b
+    references/playwright-patterns.md: 87ae5c686a75f29dcf54dd05537f78a497792a258bd55a63be8645fe16d6e3ea
     references/troubleshooting.md: 51cbbc04cc52930be00a1fa2983bf8d058e48f059569ce4769a1376971f8a1ef
-    references/visual-regression.md: f025c884f4adc8ae847023697911d5c3b4b5dee307984c0f4ce2f9a0ff291602
-    SKILL.md: 4426729b8d666a9c537265f2c73cdb9f92542d3af554a6ef157793690d8b1c20
+    references/visual-regression.md: 38b39130a3133f52f5ee86955924c229a55ff9059efc962976db49a658fc53fb
+    SKILL.md: 73f5ba0ddfdc3913e4a6a9b62bb05d6c014e76eeb09cf8c7e28a6f3fd574cae2
     agents/openai.yaml: 50aa67bc14ce868565b67096bc113a38ecb4c62b6638e7280f275630be017869
     assets/scripts/capture.js: d94017dda53a94087d9279400565bcaa1b551a693f47e7c7db870eb9ac69268c
-    assets/scripts/compare.js: 0eedcb4a75954bc890763c694629cedb90862a838415163887e0f5f8cff795cf
-    assets/scripts/local-guard.js: ebd06471cf93fa62cc5537a24bc26e105cdcdcc5fbb44a2ca253db95e0b3523b
-    references/host-browser.md: 5d4e1d463fe5078469c3ab77707346a0e0ead5d4ae227291028778deeba119ef
+    assets/scripts/compare.js: 4c8edb8c780aeccb24ed85a11cb66a11d43913d5c0ef70931fae2afb779e49e3
+    assets/scripts/local-guard.js: 81efa0eb6ca5524aa139e15c8f5e414491006325b996d4bb7ea534f8fb080501
+    references/host-browser.md: 82deb25c998706d5188aead38b50169337b8bf799130084b0e65b3628d7c4a6a
 permissions:
   alwaysAllow: []
   rationale: "No always-allowed permissions; all tool use is gated by user approval at runtime"
@@ -47,7 +47,7 @@ dependencies:
   - name: playwright
     type: npm
     optional: true
-    version: "1.65.1"
+    version: "1.66.0"
     reason: "Required only for the bundled capture scripts (capture.js, quick.js, multi-breakpoint.js, screenshot-a11y.js); the host browser path has no dependencies. The scripts use the project's own playwright or @playwright/test when one resolves and never change its version; this pin is installed only when neither resolves. Never install with @latest or an unversioned npm install."
   - name: pixelmatch
     type: npm

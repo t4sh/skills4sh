@@ -8,7 +8,17 @@ Per-skill versions evolve independently from the package version. See [SECURITY.
 
 ## [Unreleased]
 
+### Added
+
+- Agent Memory 3.1.0 can hand unfinished work to another agent without writing files. Use `--evidence-links` to check local citations in active decisions and conventions. The checker also preserves years below 0100.
+- Eleventy Nunjucks 1.2.0 covers Build Awesome alpha.13 and the updated Nunjucks fork. Header checks now work with the site's existing host.
+
 ### Fixed
+
+- Discord Harvest 3.0.1 stops if the approved staging list cannot be opened and reports partial transfers.
+- Init Rulebook 2.0.1 separates skill, rulebook and pointer updates and narrows recovery reads.
+- Localhost Screenshots 4.0.1 verifies the document behind a capture, reports setup failures with exit 2 and rejects stale CI reports. Tested with Playwright 1.66.0.
+- Skill Architect 2.0.2 clarifies audit evidence and the name-only default in current Codex CLI skill lists.
 
 - Skill Architect 2.0.1 clarifies the Grok and OpenClaw installation examples. The README shows how to select a branch with a slash in its name and return to the default branch.
 

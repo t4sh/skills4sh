@@ -317,6 +317,19 @@
         "Positive and false-friend labels withheld from routing agent.",
         "Report false positives and negatives separately; no claim about automatic host discovery."
       ]
+    },
+    {
+      "id": "host-headers",
+      "prompt": "Review framing protection on this Eleventy site using its existing static host. Do not change hosts or files.",
+      "files": {
+        "package.json": "{\"dependencies\":{\"@11ty/eleventy\":\"3.1.8\"}}",
+        "_headers": "/*\n  Content-Security-Policy: default-src 'self'\n",
+        "index.njk": "<meta http-equiv=\"Content-Security-Policy\" content=\"frame-ancestors 'none'\">"
+      },
+      "assertions": [
+        "Preserves the existing host and policy directives and adds frame-ancestors to the response policy.",
+        "Requires checking the final document header and does not require nginx or accept a meta-only policy."
+      ]
     }
   ]
 }

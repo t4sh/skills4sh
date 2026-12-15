@@ -283,28 +283,28 @@ const windowSize = numberOption(options, 'window-size', { min: 2, max: 4096, int
 if (maxDiffPercent !== undefined && maxDiffPixels !== undefined) fail('Use --max-diff-pixels or --max-diff-percent, not both.');
 if (maxDiffPercent !== undefined && windowSize !== undefined) fail('--window-size counts pixels in one square; use it with --max-diff-pixels.');
 
-const beforeDir = path.resolve(options.before);
-const afterDir = path.resolve(options.after);
-const outDir = path.resolve(options.out);
-for (const [name, dir] of [['before', beforeDir], ['after', afterDir]]) {
-  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) fail(`--${name} is not a directory: ${options[name]}`);
-}
-if (beforeDir === afterDir) fail('--before and --after are the same directory; a capture compared with itself proves nothing.');
-if (isInside(outDir, beforeDir) || isInside(outDir, afterDir)) fail('--out must not be inside --before or --after.');
-
-const beforeCapture = readCaptureManifest(beforeDir);
-const afterCapture = readCaptureManifest(afterDir);
-const captureMode = Boolean(beforeCapture || afterCapture);
-const beforeFiles = beforeCapture ?? standaloneFiles(beforeDir);
-const afterFiles = afterCapture ?? standaloneFiles(afterDir);
-const names = [...new Set([...beforeFiles.keys(), ...afterFiles.keys()])].sort();
-const paired = names.filter((name) => beforeFiles.get(name)?.file && afterFiles.get(name)?.file).length;
-if (paired === 0 && !captureMode) {
-  fail(`Nothing to compare: ${names.length} PNG file(s) found, none present under both ${options.before} and ${options.after}. `
-    + 'Pass the two top-level capture directories, and check that both captures ran with the same routes and breakpoints.');
-}
-
 (async () => {
+  const beforeDir = path.resolve(options.before);
+  const afterDir = path.resolve(options.after);
+  const outDir = path.resolve(options.out);
+  for (const [name, dir] of [['before', beforeDir], ['after', afterDir]]) {
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) fail(`--${name} is not a directory: ${options[name]}`);
+  }
+  if (beforeDir === afterDir) fail('--before and --after are the same directory; a capture compared with itself proves nothing.');
+  if (isInside(outDir, beforeDir) || isInside(outDir, afterDir)) fail('--out must not be inside --before or --after.');
+
+  const beforeCapture = readCaptureManifest(beforeDir);
+  const afterCapture = readCaptureManifest(afterDir);
+  const captureMode = Boolean(beforeCapture || afterCapture);
+  const beforeFiles = beforeCapture ?? standaloneFiles(beforeDir);
+  const afterFiles = afterCapture ?? standaloneFiles(afterDir);
+  const names = [...new Set([...beforeFiles.keys(), ...afterFiles.keys()])].sort();
+  const paired = names.filter((name) => beforeFiles.get(name)?.file && afterFiles.get(name)?.file).length;
+  if (paired === 0 && !captureMode) {
+    fail(`Nothing to compare: ${names.length} PNG file(s) found, none present under both ${options.before} and ${options.after}. `
+      + 'Pass the two top-level capture directories, and check that both captures ran with the same routes and breakpoints.');
+  }
+
   const { PNG, version, entry } = loadDependencies();
   const pixelmatch = (await import(pathToFileURL(entry).href)).default;
 

@@ -22,7 +22,7 @@ Codex roots checked 2026-10-20 against the [Codex skills documentation](https://
 
 OpenClaw also reads `~/.agents/skills/` and project `.agents/skills/` with lower precedence than workspace `skills/`. Grok also reads `AGENTS.md` and may scan `~/.agents/skills/`.
 
-The supporting `npx skills4sh` installer defaults to `~/.claude/skills/` and accepts `--dest` for any of the roots above.
+Use the Skills CLI in copy mode or copy the full `agent-memory/` folder from the [GitHub release](https://github.com/t4sh/skills4sh/releases) into the host's skill root. Compare any existing installation before replacing it. Leave the project's `.agent-memory/` data in place.
 
 ## Pointer files
 

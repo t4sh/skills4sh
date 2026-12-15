@@ -4,7 +4,7 @@
 
 skill:
   name: eleventy-nunjucks
-  version: "1.1.0"
+  version: "1.2.0"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,10 +13,10 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: 0f87f8efec8c435bebe8c2bc2ee1a26e76ac2862aaa6cc33b06296f5909df39b
+    assets/evals/scenarios.json: 5cdc7f39210706efcae4b2398254a6116d61111e35b77b53d18c4fdac4eb670c
     assets/icon.svg: a1ab74f6044fd0eb42aa60f36fa27c63247a4f0e84e8c3df9333f05b7b13f151
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/build-awesome-v4.md: 75ff3cd20319f56b3ad846cdc74d5d4b7a0f6edec0ff9fc9776fbe6a64f25d9f
+    references/build-awesome-v4.md: aaf869331647485939d21544655e9f4ea29b9cbb120d87508c4070d7e8c5eb74
     references/build-pipeline.md: a6cde0b6295c64af7f49b0101ba2f094428f2670df8d5976618b49d28dec9982
     references/conventions.md: 143efbe6f24ab132c6a5e4a3b73bdc091f8104cc63e2522be2a214156a5f0501
     references/data-cascade.md: 739d519fdf92f506b6170f7215d3fb86a5c10410b4b1a736e660731711922de9
@@ -25,9 +25,9 @@ integrity:
     references/nunjucks-syntax.md: d431155dd3b2200ae17bb02535d597e8207b8ce2342ff2ddb911b82ec923a238
     references/production-patterns.md: 8a3aaa0ee43c85e3a9190f5ce65504eed202003cb89b151fbb696c311e7b3a7a
     references/review-shipping.md: 6389e1f39767d1f76e6c821353b8c7c23f1c7ef345d67c5c7ee95f62aeb3754b
-    references/security-checklist.md: a5286e74dc8c85f3d24b15b7754885d36f3e0dc87dbf21f1b5036f0622be30a2
-    references/troubleshooting.md: 3f84e50eb9b6937c5a866f8d13724d9f1b2958ad50ccc8f1dbdcafce6e1aafd4
-    SKILL.md: e0cdd0444fe69880fb6ef0f1f9f12709ca406b925ae0478e2a96c0098760f617
+    references/security-checklist.md: d27645a1babed8cd52116eb373f1e961802a87ac7b1d5ad9384fdfbddd5046d5
+    references/troubleshooting.md: abf39e6e0ca87542fdaf9721c766f6f050caa3420655a900b6fa8de14378e154
+    SKILL.md: a29a2288859eeef1f01a69ce9ea301e3951ec09cd53b8e04bed8348eaa799b3b
     agents/openai.yaml: 4f83f2cdeaf4b1d5487da069a35123aa50be0308943528596db80cd17a43c6c0
 permissions:
   alwaysAllow: []
@@ -49,7 +49,7 @@ dependencies:
   - name: "@awesome.me/buildawesome"
     type: npm
     optional: true
-    version: "4.0.0-alpha.12"
+    version: "4.0.0-alpha.13"
     reason: "Optional, exactly pinned Build Awesome v4 prerelease migration track"
   - name: markdown-it
     type: npm

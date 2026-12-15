@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows with Bash and curl; a Discord bot token for server channels, or a user-provided Discord export; jq and unzip optional
 metadata:
   author: t4sh
-  version: "3.0.0"
+  version: "3.0.1"
   tags: discord, harvest, archive, attachments, images, links, media, backup, download, data-package, bot-api
 ---
 
@@ -168,6 +168,8 @@ Save to **output directory from Step 0** using a flat folder: `discord-dm-{profi
 **Repeat runs:** Apply the [collision and repeat-run policy](references/code-examples.md#collision-and-repeat-run-policy): skip byte-identical assets, preserve different content under suffixes, append to links.md (never overwrite), and merge manifest records without duplicating skipped assets. Resolved server/channel IDs are cached in `manifest.json` under `"resolvedIds"` and reused on later runs; if an ID returns an error, discard it and re-resolve.
 
 **Summary report:** Show a table with counts per type (images, files, links, OG:images), examples, messages scanned, new vs skipped files, and any failures.
+
+If the approved list cannot be opened, stop and report a failed run. For a partial run, count only confirmed copies. List every non-200 outcome as a failure with the redacted URL unless the one validated redirect retry produced a confirmed copy. If retry evidence is missing, flag that gap and never count the asset as saved.
 
 **Done when** the [completion check](references/folder-structure.md#completion-check) holds: an outcome for every staged asset, manifest entries matching files on disk, no signed-URL query or message text in outputs, the staged list deleted, and failures and uncovered scope named.
 

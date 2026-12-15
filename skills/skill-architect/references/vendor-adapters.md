@@ -33,7 +33,7 @@ Keep `<` and `>` out of frontmatter descriptions on every host. Checked 2026-11-
 | Host or tool | Behavior | Source |
 |---|---|---|
 | Anthropic `skill-creator` validator | Fails with `Description cannot contain angle brackets (< or >)` | [`quick_validate.py`](https://github.com/anthropics/skills/blob/main/skills/skill-creator/scripts/quick_validate.py) |
-| Codex bundled `skill-creator` validator | Fails with the same message | [`quick_validate.py` at `rust-v0.171.0`](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/skills/src/assets/samples/skill-creator/scripts/quick_validate.py) |
+| Codex bundled `skill-creator` validator | Fails with the same message | [`quick_validate.py` at `rust-v0.177.4`](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/skills/src/assets/samples/skill-creator/scripts/quick_validate.py) |
 | Claude Code v2.1.228 or later | Escapes angle brackets in skill-supplied text that reaches the model, such as the description | [Claude Code skills docs](https://code.claude.com/docs/en/skills) |
 
 `validate_skill.py` fails a description that contains either character.
@@ -80,14 +80,15 @@ Borrow from [OpenAI `skill-creator`](https://github.com/openai/codex/tree/main/c
 
 Keep OpenAI-specific metadata separate from the portable core. A portable skill may ship an adapter file only when the distribution target reads it.
 
-Codex facts, checked 2026-11-21 against [Codex skills docs](https://developers.openai.com/codex/skills) (redirects to [Build skills](https://learn.chatgpt.com/docs/build-skills)), the bundled `~/.codex/skills/.system/skill-creator`, and `codex-cli 0.171.0`. Recheck these on Codex upgrades:
+Codex facts, checked 2026-12-15 against [Codex skills docs](https://developers.openai.com/codex/skills) (redirects to [Build skills](https://learn.chatgpt.com/docs/build-skills)), the bundled `~/.codex/skills/.system/skill-creator`, and `codex-cli 0.177.4`. Recheck these on Codex upgrades:
 
 | Topic | Fact | Authoring consequence |
 |---|---|---|
 | Discovery roots | Repo `.agents/skills/` in each directory from the CWD up to the repo root; user `~/.agents/skills/`; admin `/etc/codex/skills/`; bundled system skills | Install portable skills under `.agents/skills/`; no Codex-only path is needed |
 | `agents/openai.yaml` interface | `interface.display_name`, `interface.short_description` (25-64 characters), `interface.icon_small`, `interface.icon_large`, `interface.brand_color`, `interface.default_prompt` (one sentence that names the skill as `$skill-name`) | Quote every string; keep icons under the skill's `assets/` |
 | `agents/openai.yaml` policy and dependencies | `policy.allow_implicit_invocation` defaults to `true`; `false` keeps the skill out of default context but still invocable as `$skill`. `dependencies.tools` declares MCP tools (`type: "mcp"`, `value`, `description`, `transport`, `url`) | Set `false` only for user-invoked skills; declare MCP dependencies here in addition to naming the required tools in `SKILL.md`, which other runtimes still rely on |
-| `compatibility` frontmatter | Codex's bundled `skill-creator/scripts/quick_validate.py` rejects the specification's `compatibility` key (it allows only `name`, `description`, `license`, `allowed-tools`, `metadata`), but the Codex runtime loader accepts it: `codex debug prompt-input` listed all six skills4sh skills with `compatibility` present | Keep `compatibility`; treat the `quick_validate.py` failure as a known false positive, not a reason to drop the field |
+| `compatibility` frontmatter | Codex's bundled `skill-creator/scripts/quick_validate.py` rejects the specification's `compatibility` key (it allows only `name`, `description`, `license`, `allowed-tools`, `metadata`), but the Codex runtime loader accepts it: the local `codex debug prompt-input` listed all six installed skill names with `compatibility` present | Keep `compatibility`; treat the `quick_validate.py` failure as a known false positive, not a reason to drop the field |
+| Initial skill list | Starting with Codex CLI 0.176.0, the default list includes names and locations only. The skill picker still uses the description when a short description is absent. | Choose a name that conveys the task. Test name-only selection separately from description-based routing. Mention the skill explicitly when the name alone is ambiguous. |
 | Skills-list budget | By default the initial skills list uses at most 2% of the model's context window, or 8,000 characters when the context window is unknown. With many skills installed, Codex shortens descriptions first and may omit some skills with a warning. `skills.max_context_tokens` sets a different budget, up to 10,000 tokens | Front-load the capability clause and the strongest quoted trigger. The docs give no fixed per-description length, so do not write to a character count |
 
 `scaffold_skill.py --openai-yaml` writes a minimal `agents/openai.yaml` with `display_name`, `short_description`, `default_prompt`, and `allow_implicit_invocation: true`.
