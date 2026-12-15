@@ -1,5 +1,5 @@
 name: Bug report
-description: Report reproducible broken behavior in a skill, plugin, installer, CI, docs, or repository workflow.
+description: Report reproducible broken behavior in a skill, plugin, installation, CI, docs, or repository workflow.
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
@@ -26,7 +26,7 @@ body:
         - init-rulebook skill
         - localhost-screenshots skill
         - skill-architect skill
-        - installer / CLI
+        - Skills CLI / manual copy
         - CI / release / security
         - documentation
         - repository / general

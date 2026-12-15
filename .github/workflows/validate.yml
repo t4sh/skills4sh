@@ -46,6 +46,11 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
       - name: Setup uv
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
@@ -113,8 +118,8 @@ jobs:
       - name: Verify docs and security manifests do not drift
         run: npm run check:drift
 
-      - name: Verify npm package payload
-        run: npm run check:pack
+      - name: Verify the committed skill archive
+        run: npm run check:distribution
 
-      - name: Run installer, helper, and snippet tests
+      - name: Run distribution, helper and snippet tests
         run: node --test tests/*.test.mjs

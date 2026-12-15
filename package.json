@@ -1,12 +1,10 @@
 {
   "name": "skills4sh",
-  "version": "0.8.0",
+  "version": "0.9.0",
+  "private": true,
   "description": "Portable agent skills for any Agent Skills-compatible runtime.",
   "type": "module",
   "packageManager": "npm@12.0.2",
-  "bin": {
-    "skills4sh": "bin/install.mjs"
-  },
   "scripts": {
     "pretest": "node bin/check-test-env.mjs",
     "test": "node --test tests/*.test.mjs",
@@ -14,35 +12,14 @@
     "check:guardskills": "node bin/guardskills-check.mjs",
     "check:skill-standard": "node bin/skill-standard-check.mjs",
     "check:pr-skill-audit": "node bin/pr-skill-audit-check.mjs",
-    "check:pack": "node bin/pack-check.mjs",
     "check:release": "node bin/release-check.mjs",
     "check:upstream": "node bin/upstream-check.mjs",
     "setup:hooks": "bash bin/setup-hooks.sh",
-    "prepack": "node bin/clean-package-for-publish.mjs prepack",
-    "postpack": "node bin/clean-package-for-publish.mjs postpack",
-    "postpublish": "node bin/clean-package-for-publish.mjs postpublish",
-    "prepublishOnly": "npm run check:release && bash .github/scripts/check-bin-tag-parity.sh && npm run check:skill-standard && npm run check:drift && npm run check:pack"
+    "check:distribution": "node bin/distribution-check.mjs"
   },
-  "files": [
-    "bin/install.mjs",
-    "skills",
-    "!**/__pycache__/**",
-    "!**/*.pyc",
-    "skills-lock.json",
-    "CHANGELOG.md",
-    "README.md",
-    "SECURITY.md",
-    "LICENSE"
-  ],
   "engines": {
     "node": ">=22"
   },
-  "optionalDependencies": {
-    "undici": "6.29.1"
-  },
-  "bundleDependencies": [
-    "undici"
-  ],
   "license": "MIT",
   "repository": {
     "type": "git",

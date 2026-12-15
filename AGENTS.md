@@ -10,23 +10,14 @@ This is a mono-repo of agent skills. Each skill lives in `skills/<skill-name>/` 
 
 ## When asked to install a skill
 
-1. **Ask the user** where to install:
-   - **Global**: the host default (see README installer table: `~/.claude/skills/`, `~/.cursor/skills/`, `~/.grok/skills/`, `~/.openclaw/skills/`, `~/.agents/skills/`, or `--dest`)
-   - **Project**: `./.agents/skills/<skill-name>/`, or the project-local equivalent (`.claude/skills/`, `.grok/skills/`, workspace `skills/` for OpenClaw)
-2. Check for older installations (remove symlinks silently; ask before overwriting directories).
-3. **Copy** the full skill folder contents (`SKILL.md`, `LICENSE`, `references/`, and any `assets/`) to the destination.
-4. Show: **Installation complete!** The skill will now be loaded from `<path>`. Refresh or restart your session for changes to take effect.
+1. Confirm the host and project or global scope if unspecified. Use the [README destination table](README.md#install-and-try-it).
+2. Inspect the destination. Preserve local changes and ask before replacing a directory or a symlink.
+3. Use the Skills CLI in copy mode or copy the entire skill folder from a verified GitHub release. Include `SKILL.md`, `LICENSE`, `references/` and any `assets/`. Never symlink.
+4. Verify the copy, report its location and explain how to reload the host.
 
-Always **copy**, never symlink.
+## GitHub releases
 
-## Release and npm publish rules
-
-Use [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md) as the canonical
-release and npm publishing runbook.
-
-Key invariant: only create a `vX.Y.Z` tag after the PR containing
-`package.json` version `X.Y.Z` has been merged to `main`. The GitHub release
-for that tag triggers npm Trusted Publishing and checks out exactly that tag.
+Use the [release runbook](docs/RELEASE_PROCESS.md). Create a signed, annotated `vX.Y.Z` tag only after the matching collection version merges into `main`. Wait for tag verification before publishing the GitHub Release. The root npm project is private and supports development only.
 
 ## Draft skill work
 

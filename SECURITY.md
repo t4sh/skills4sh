@@ -11,7 +11,7 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 | eleventy-nunjucks | 1.2.0 | Yes |
 | init-rulebook | 2.0.1 | Yes |
 | localhost-screenshots | 4.0.1 | Yes |
-| skill-architect | 2.0.2 | Yes |
+| skill-architect | 2.1.0 | Yes |
 
 ## Reporting a Vulnerability
 
@@ -58,25 +58,27 @@ This section maps each OWASP Agentic Skills Top 10 risk to the controls implemen
 | Control | Implementation |
 |---------|----------------|
 | Immutable lock file (skills) | `skills-lock.json` pins all files to exact SHA-256 hashes |
-| Immutable lock file (npm) | `package-lock.json` pins the dependency tree with integrity hashes for `npm ci`; `bundleDependencies` ships the installed `undici` dependency inside the npm tarball |
-| Exact dependency versions | `package.json` uses exact versions (e.g. `undici: 6.28.0`), no caret/tilde ranges |
-| Single source of truth | All skills authored in this repo — no external registry pulls |
-| Pre-publish guard | `.github/scripts/check-bin-tag-parity.sh` plus `bin/pack-check.mjs` (wired via `prepublishOnly`, `validate.yml`, `release.yml`, and `npm-publish.yml`) refuse publish when `bin/` has changed since the tag for the current `package.json` version or the tarball omits the pinned `undici` bundle |
+| Development dependencies | The root is private. Test fixtures have separate locks for reproducible installs. |
+| Single source of truth | GitHub supplies both release archives and the Skills CLI source. |
+| Release guards | The required parity job checks `bin/` against an existing version tag and validates the committed archive. |
 | CI hash verification | Automated drift detection on every push and PR (`validate.yml` runs `bin/hash-check.mjs`) |
 | Pre-commit hash guard | `.githooks/pre-commit` runs `bin/hash-check.mjs` locally before any commit; contributors opt in via `bash bin/setup-hooks.sh` |
 
 #### Release-integrity chain (consumer-verifiable)
 
-The `skills-lock.json` file is not separately signed — it doesn't need to be, because the **release commit and tag are both signed and GitHub-verifies them independently**, and the published tarball carries a SLSA v1 provenance attestation that pins back to a specific commit SHA. The chain a consumer can verify:
+GitHub Releases distribute the source for an annotated, signed version tag. GitHub verifies both the tag and its target commit. The archive itself has no separate signature. A checksum from the same unverified download cannot establish its origin.
 
-1. **Release tag is annotated and SSH-signed.** Enforced locally by `git tag -a` (with `tag.gpgsign=true`) and verified at publish by `bin/release-check.mjs` via GitHub's `/git/tags/<sha>` API — `verification.verified` must be `true`.
-2. **Release commit is GitHub-verified.** Since v0.4.1, `bin/release-check.mjs` also asserts `commit.verification.verified === true` for the tag's target commit via `/commits/<sha>`. Tag and commit signatures are independent in git; both must hold.
-3. **Tarball provenance attests the build environment.** `npm publish --provenance` from OIDC Trusted Publisher produces a SLSA v1 attestation linking the tarball to (repo, workflow, commit SHA). Anyone can verify with `npm audit signatures skills4sh@<v>`. The attestation is published to the Sigstore transparency log — `https://search.sigstore.dev/?logIndex=<n>` (the index is printed in the publish workflow's log).
-4. **`gitHead` published with the tarball matches.** `bin/verify-published.mjs` (runs as the last step of `npm-publish.yml`) asserts the registry-side `gitHead` field on the published version equals the commit just shipped.
+To verify a release, use a trusted clone and a configured signer you trust. Substitute the release tag for `v0.9.0`. Stop if any check fails. Verify the commit on GitHub, then compare the extracted files to the verified tree **before** running any downloaded code.
 
-Chain in one sentence: **maintainer-signed commit → maintainer-signed tag pointing at that commit → SLSA-attested tarball produced by GitHub Actions OIDC from that commit → registry metadata records that same commit SHA.** Any link broken by an attacker would fail at least one of the four verifications above.
+```bash
+git fetch origin tag v0.9.0
+git verify-tag v0.9.0
+git rev-parse 'v0.9.0^{commit}'
+```
 
-**Residual risk: single maintainer.** All four links above resolve to the same maintainer identity (the SSH key on the repo's verification status). Compromise of that key would let an attacker forge each link. Real multi-key governance (release-signing key separate from commit-signing key, m-of-n quorum) is the only architectural fix — out of scope at single-maintainer scale, but flagged here for future v1.0+ governance.
+Check the resolved commit against the release on GitHub. In a clean checkout of that tag, run `npm run check:distribution`. Compare the entire extracted `skills/` directory with that checkout, including paths and file contents. For example, set `archive_root` to the unpacked directory and run `diff -qr skills "$archive_root/skills"`. Reject symlinks or unexpected files. The [maintainer runbook](docs/RELEASE_PROCESS.md) describes the release gates.
+
+**Residual risk.** A single maintainer controls release signing. Revisit separate signing keys and multi-party approval if the maintainer group grows.
 
 ### AST03 — Over-Privileged Skills
 
@@ -147,7 +149,7 @@ Risk tiers: **Low** — local file work and a bounded set of local commands. **M
 | CodeQL | `.github/workflows/codeql.yml` runs static analysis on push, PR, and a weekly cron (Mondays 06:00 UTC). Languages: `actions`, `javascript-typescript`. |
 | Dependency review | `.github/workflows/dependency-review.yml` runs `actions/dependency-review-action` on every PR with `fail-on-severity: moderate` — blocks PRs that introduce known-vulnerable packages. |
 | GitHub Actions SHA-pinning | All `uses:` directives across every workflow are pinned to a commit SHA (with a trailing `# vX.Y.Z` comment for human readability). Floating major tags (`@v4`) would expose CI to upstream compromise — see e.g. the tj-actions/changed-files 2025 incident. `.github/dependabot.yml` opens grouped weekly PRs to keep the SHAs moving forward; each upgrade PR hits the full required-checks matrix before merge. |
-| npm provenance & publish auth | `.github/workflows/npm-publish.yml` authenticates via **OIDC Trusted Publisher** (no `NPM_TOKEN` secret since v0.3.9). The GitHub Actions OIDC token both authenticates the registry `PUT` and signs the SLSA v1 provenance attestation. Trusted Publisher binding on npmjs.com: Repository `t4sh/skills4sh`, Workflow `npm-publish.yml`. Package "Publishing access" is set to "Require 2FA and disallow tokens". Runner uses Node 24 / npm ≥ 11.5 (Trusted Publisher publish-auth requires npm 11+; Node 22's bundled npm 10 can only sign provenance, not authenticate publishes). Consumers verify each tarball via `npm audit signatures`. |
+| Release verification | The read-only release workflow checks both the tag object and the signed commit before release. |
 | guardskills CI | `.github/workflows/guardskills.yml` matrix-scans all six skills (agent-memory, discord-harvest, eleventy-nunjucks, init-rulebook, localhost-screenshots, skill-architect) on Node 22 and 24. Triggered on push, PR, and manual dispatch. |
 
 ### AST09 — No Governance
@@ -217,10 +219,9 @@ Audit cycles have repeatedly raised the items below as concerns; each has been i
 
 | Concern | Why it isn't an issue here |
 |---|---|
-| **Symlinks inside a skill bundle could be malicious** (e.g., `references/docs.md` symlinked to `/etc/passwd`) | The installer calls [`writeFile()`](bin/install.mjs) for every downloaded file, never `symlink()`. A symlink in the source repo arrives via `raw.githubusercontent.com` as a regular blob containing the link-target string. The user gets a regular file with the literal path inside — never an actual symlink. No code path in `installSkill()` constructs symlinks. |
+| Symlinks in skill folders | The distribution check rejects symlinks before validating the extracted files. Copy full, regular files to the destination. |
 | **Hash comparison is not timing-safe (`===`)** | Constant-time comparison matters when an attacker can probe the comparison via timing (e.g., remote authentication oracles). Here, the comparison is between a locally-computed SHA-256 and a locally-cached lockfile value — no remote oracle exists, no probe vector. Standard string equality is correct. |
 | **Dependabot PRs skip branch-protection-drift verification** | The workflow has an intentional carve-out at [`branch-protection-drift.yml`](.github/workflows/branch-protection-drift.yml) when `github.actor == "dependabot[bot]"` because Dependabot has a separate secret store and can't see `BRANCH_PROTECTION_TOKEN`. Threat assessment: Dependabot has no write access to branch-protection settings, and the daily cron run (with the regular secret) catches any drift within 24 hours regardless of PR cadence. The skip is a usability tradeoff with no real security impact. If you want the check on Dependabot PRs anyway, add the secret to Settings → Secrets and variables → Dependabot. |
-| **`SKIP_BIN_TAG_PARITY=1` env var bypasses the bin/tag-parity guard** | Documented bypass at [`check-bin-tag-parity.sh:24`](.github/scripts/check-bin-tag-parity.sh) for emergency hotfix / republish-after-unpublish scenarios. **Boundary: this is local-only.** The CI publish workflow (`npm-publish.yml`) runs the script directly via `bash .github/scripts/check-bin-tag-parity.sh` and does NOT propagate environment variables from outside; an attacker would need write access to the workflow file itself to exploit this from CI. Since the OIDC Trusted Publisher binding is keyed on this exact workflow file path, modifying the workflow breaks publish auth. The bypass therefore only helps a maintainer running `npm publish` locally — a path that requires admin + valid npm credentials independently. |
 
 ## Security Scanning
 

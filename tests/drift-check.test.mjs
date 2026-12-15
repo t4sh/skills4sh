@@ -59,7 +59,7 @@ See [references/foo.md](references/foo.md) and [icon](assets/icon.svg).
     Object.entries(skillFiles).map(([rel, content]) => [rel, sha256(content)]),
   );
 
-  // Compute folder hash (matches install.mjs computeSkillFolderHash)
+  // Compute folder hash (matches bin/hash-check.mjs)
   const sorted = Object.entries(skillFiles).sort(([a], [b]) => a.localeCompare(b));
   const folderHasher = createHash("sha256");
   for (const [rel, content] of sorted) {

@@ -18,4 +18,4 @@ This document defines how issues are referenced, tracked, and resolved in this r
 ## Issue State
 
 - `open` → `in-progress` → `blocked` → `done` → `verified`.
-- `verified` requires passing pre-release checks (`npm ci`, `npm test`, `check:pack`, `check:drift`, CRLF scan).
+- `verified` requires passing pre-release checks (`npm ci`, `npm test`, `check:distribution`, `check:drift`, CRLF scan).

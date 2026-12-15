@@ -1,22 +1,6 @@
 name: Release Guards
 
-# Replicates the local `prepublishOnly` hook in CI so that:
-#   1. `bin/` drift is caught at PR / push time (before merge), not only
-#      when someone runs `npm publish` locally.
-#   2. If/when CI gains a `npm publish` step, the check sits next to it
-#      explicitly — not relying on `prepublishOnly` (which CI could bypass
-#      with `npm publish --ignore-scripts` either intentionally or by
-#      accident).
-#
-# Trigger logic:
-#   - push / pull_request when bin/ or package.json changes → catches the
-#     bug class early (someone edits install.mjs without bumping version
-#     while a tag for the current version already exists).
-#   - tag push (v*) → explicit gate before any future CI publish step.
-#     At tag time the check is trivially passing (tag === HEAD), but its
-#     presence is the contract. Publish still requires an annotated signed
-#     version tag verified by bin/release-check.mjs.
-
+# Keep the required parity context on every PR, including docs-only changes.
 on:
   push:
     branches: [main]
@@ -50,19 +34,20 @@ jobs:
       - name: Setup Python (script uses python3 for JSON parsing)
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3'
+          python-version: '3.14'
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
 
-      - name: Install locked packaging dependencies
-        run: |
-          npm install --global "$(node -p "require('./package.json').packageManager")" --ignore-scripts --no-audit --no-fund
-          npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Run prepublishOnly check
+      - name: Verify tooling parity and the committed skill archive
         run: |
           bash .github/scripts/check-bin-tag-parity.sh
-          npm run check:pack
+          npm run check:distribution
+
+      - name: Verify the signed version tag and release commit
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run check:release

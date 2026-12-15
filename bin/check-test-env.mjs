@@ -6,8 +6,8 @@
 // failures whose real cause is buried in captured stderr. Fail once, up front,
 // with the exact commands to fix it.
 //
-// CI does not run this: validate.yml and npm-publish.yml provision Python,
-// uv 0.12.16, and fixture groups explicitly and invoke `node --test` directly.
+// CI does not run this: validate.yml provisions Python,
+// uv 0.12.16, and fixture groups explicitly and invokes `node --test` directly.
 
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -31,7 +31,7 @@ if (probe.error) {
     what: `Python interpreter not runnable: ${python}`,
     why: probe.error.message,
     fix: [
-      "Install Python 3.10–3.14 and make it available as `python3`, or point at an existing one:",
+      "Install Python 3.10–3.15 and make it available as `python3`, or point at an existing one:",
       "  export SKILL_TEST_PYTHON=/path/to/python3",
     ],
   });
@@ -43,8 +43,8 @@ if (probe.error) {
       : `Python probe failed for ${python}`,
     why: (probe.stderr || probe.stdout || "").trim().split("\n").slice(-1)[0] || "unknown error",
     fix: [
-      "Create the isolated environment the helpers expect, with Python 3.10–3.14",
-      "(the pinned PyYAML has no wheel for 3.15; use e.g. `python3.14 -m venv` when `python3` is newer):",
+      "Create the isolated environment the helpers expect, with Python 3.10–3.15",
+      "(use e.g. `python3.14 -m venv` if the default interpreter is outside this range):",
       "  python3 -m venv /tmp/skills4sh-python",
       "  /tmp/skills4sh-python/bin/python -m pip --isolated install --require-hashes --only-binary=:all: -r skills/skill-architect/assets/scripts/requirements.txt",
       "  export SKILL_TEST_PYTHON=/tmp/skills4sh-python/bin/python",
@@ -53,11 +53,11 @@ if (probe.error) {
   });
 } else {
   const [major, minor] = probe.stdout.trim().split(/\s+/).map(Number);
-  if (major < 3 || (major === 3 && minor < 10)) {
+  if (major !== 3 || minor < 10 || minor > 15) {
     problems.push({
-      what: `Python ${major}.${minor} is too old for the helper scripts`,
-      why: "skills/skill-architect/assets/scripts requires Python >= 3.10",
-      fix: ["Install Python 3.10+ and re-run, or set SKILL_TEST_PYTHON to a newer interpreter."],
+      what: `Python ${major}.${minor} is outside the supported validation range`,
+      why: "The validation helpers use PyYAML wheels for Python 3.10–3.15",
+      fix: ["Set SKILL_TEST_PYTHON to a supported interpreter in the isolated environment."],
     });
   }
 }

@@ -7,7 +7,7 @@ description: >-
 tags: [skills4sh, agent-skills, repository, packaging, security]
 source: craft-agent
 created: 2026-06-13
-updated: 2026-06-13
+updated: 2026-12-15
 status: active
 ---
 
@@ -23,7 +23,8 @@ The repository has strong mechanical gates around skills:
 - `skills-lock.json` tracks versions and computed hashes.
 - `.security/<skill>.yaml` stores per-skill AST10-style security manifests and file hashes.
 - README, AGENTS, SECURITY, Claude plugin, Cursor plugin, guardskills matrix, and issue templates must stay in sync when a skill is added.
-- Core validation commands include `npm run check:skill-standard`, `npm run check:drift`, `node bin/hash-check.mjs`, `npm run check:pack`, guardskills checks, and `npm test`.
+- GitHub Releases distribute the skills. Use the Skills CLI in copy mode or manually copy a release folder. The root npm project is private.
+- Core validation commands include `npm run check:skill-standard`, `npm run check:drift`, `node bin/hash-check.mjs`, `npm run check:distribution`, guardskills checks, and `npm test`.
 
 ## Source docs
 

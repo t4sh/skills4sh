@@ -48,6 +48,8 @@ npm run check:drift
 npm run check:guardskills
 node bin/hash-check.mjs
 npm test
+# After committing, check the archive from HEAD.
+npm run check:distribution
 ```
 
 This is the canonical `skills4sh` check list; `SKILL.md` links here instead of repeating it. `check:guardskills` matters most when changes add scripts, shell snippets, env references, network workflows, or security-sensitive guidance.

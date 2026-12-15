@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Verify (default) or regenerate (`--write`) computedHash values in skills-lock.json.
-// Algorithm mirrors vercel-labs/skills src/local-lock.ts `computeSkillFolderHash`.
+// Repository v1 digest: sorted relative paths and file bytes. Consumer lock formats may differ.
 //
 // Usage:
 //   hash-check [--write] [--root <dir>]

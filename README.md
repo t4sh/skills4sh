@@ -13,7 +13,7 @@ Each skill is an [Agent Skills](https://agentskills.io/specification) folder. Th
 | [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.2.0 |
 | [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 2.0.1 |
 | [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.0.1 |
-| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.0.2 |
+| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.1.0 |
 
 ## Start here: init-rulebook
 
@@ -77,10 +77,10 @@ Give interface work visible evidence. Capture a local page at requested viewport
 These are plain [Agent Skills](https://agentskills.io/specification): folders with a `SKILL.md` entry point plus optional references and assets. Choose one skill from the table, install it, and ask your agent to use it on a relevant task.
 
 ```bash
-npx skills@latest add t4sh/skills4sh --skill agent-memory
+npx skills@latest add t4sh/skills4sh --skill agent-memory --copy
 ```
 
-Replace `agent-memory` with any skill name above. Select the target agents and choose **Copy** if prompted for an installation method. To browse the collection without installing, run this command.
+Replace `agent-memory` with any skill name above. Select the target agents. The `--copy` flag keeps each installation independent of the source folder. To browse the collection without installing, run this command.
 
 ```bash
 npx skills@latest add t4sh/skills4sh --list
@@ -89,13 +89,13 @@ npx skills@latest add t4sh/skills4sh --list
 For a global install targeting Codex:
 
 ```bash
-npx skills@latest add t4sh/skills4sh --skill agent-memory -g -a codex
+npx skills@latest add t4sh/skills4sh --skill agent-memory -g -a codex --copy
 ```
 
 To install from a branch, replace `<branch>` with its name. The skills CLI records the branch as `ref` in its lock entry.
 
 ```bash
-npx skills@latest add 't4sh/skills4sh#<branch>' --skill agent-memory -g -a codex
+npx skills@latest add 't4sh/skills4sh#<branch>' --skill agent-memory -g -a codex --copy
 ```
 
 Use `#ref` for branch names that contain `/`, such as `fix/my-change`. In a GitHub `/tree/` URL, the CLI reads the segments after the first branch segment as a path. Reinstall from `t4sh/skills4sh` without a ref to return to the default branch.
@@ -165,10 +165,10 @@ Update an installed skill from upstream. Preserve any local customizations befor
 npx skills@latest update agent-memory
 ```
 
-To install every skill in this repository, choose the target agents interactively:
+To install every skill, run this command and select the target agents.
 
 ```bash
-npx skills@latest add t4sh/skills4sh --skill '*'
+npx skills@latest add t4sh/skills4sh --skill '*' --copy
 ```
 
 Remove a selected skill:
@@ -181,20 +181,13 @@ Add `-g` to remove from global scope. Broad removal commands can remove skills f
 
 </details>
 
-<details>
-<summary>Alternative installer: <code>npx skills4sh</code></summary>
+### Manual installation from a release
 
-The supporting installer offers explicit destination control, installation without Git, and selection of a branch or commit with `--ref`.
+1. Choose a version on [GitHub Releases](https://github.com/t4sh/skills4sh/releases). For a fixed source, verify the signed tag and use its source archive. See [release integrity](SECURITY.md#release-integrity-chain-consumer-verifiable).
+2. Extract into a fresh folder. Copy the entire `skills/<skill-name>/` directory into the project or global root in the table above. For example, copy `skills/agent-memory/` to `.agents/skills/agent-memory/` for a Codex project. Include `LICENSE`, `references/` and `assets/` when present.
+3. If a destination exists, compare it first and preserve local edits. Verify that the copied files match the release, then reload the host. To remove a manual copy, remove only that skill's folder after saving any changes.
 
-```bash
-npx skills4sh --skill agent-memory
-npx skills4sh --all
-npx skills4sh remove agent-memory
-```
-
-It copies files, defaults to `~/.claude/skills/`, and requires Node 22+. Override the destination with `--dest <dir>` for your agent's skill directory. Its bulk removal command removes every skill in the destination, including skills installed from elsewhere.
-
-</details>
+The `skills4sh` npm package and its custom installer are retired. Existing copies keep working. For updates, use the [Skills CLI](https://github.com/vercel-labs/skills) above or replace your manual copy from a verified release. A default-branch installation follows current development and can differ from the latest release.
 
 ## Structure and verification
 
@@ -206,7 +199,7 @@ skills/<skill-name>/
 └── assets/           # Optional icons, fixtures, or helper scripts
 ```
 
-Repository checks validate skill metadata, reference links, version consistency, and file hashes. Security scans use pinned [guardskills](https://www.npmjs.com/package/guardskills) `1.2.1`, with documented expected findings. These checks cover specific properties; behavioral fixtures and review provide additional evidence, and an eval scenario alone is not a recorded passing result.
+Repository checks validate skill metadata, reference links, version consistency, and file hashes. Security scans use pinned [guardskills](https://www.npmjs.com/package/guardskills) `1.6.0`, with documented expected findings. These checks cover specific properties; behavioral fixtures and review provide additional evidence, and an eval scenario alone is not a recorded passing result.
 
 See [SECURITY.md](SECURITY.md) for scan details, expected findings, and vulnerability reporting; [`.security/`](.security/) contains per-skill integrity manifests. The [skill authoring standard](docs/SKILL_AUTHORING_STANDARD.md) describes the review and verification requirements.
 

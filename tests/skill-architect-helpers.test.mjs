@@ -105,15 +105,15 @@ test('skill-architect documents the portable isolated validation runner ladder',
   }
   assert.match(runtime, /python3 -E -m venv "\$VALIDATION_VENV"/);
   assert.match(runtime, /pip --isolated install --require-hashes --only-binary=:all:/);
-  assert.match(readFileSync(requirements, 'utf8'), /PyYAML==6\.0\.3[\s\\]+--hash=sha256:/i);
+  assert.match(readFileSync(requirements, 'utf8'), /PyYAML==6\.0\.5[\s\\]+--hash=sha256:/i);
   assert.match(runtime, /never install validation dependencies into the global Python environment/i);
   assert.match(runtime, /only after both isolated runner paths are unavailable or fail/i);
   assert.match(runtime, /Do not use `python -I`/);
   assert.match(runtime, /ignores `PYTHONDONTWRITEBYTECODE`/);
-  // Text check only: the pinned PyYAML has no wheel above CPython 3.14, so an
+  // Text check only: the pinned PyYAML has no wheel above CPython 3.15, so an
   // unbounded ">=3.10" claim for validation/inspection is false.
   for (const [label, text] of [['SKILL.md', skill], ['helper-runtime.md', runtime], ['scenarios.json execution', evals.execution]]) {
-    assert.match(text, /3\.10[–-]3\.14/, `${label} must state the supported interpreter range`);
+    assert.match(text, /3\.10[–-]3\.15/, `${label} must state the supported interpreter range`);
     assert.doesNotMatch(text, /(?:Validation and inspection|validator\/inspector)[^.]*>=3\.10/, `${label} must not claim an unbounded range for validation`);
   }
   assert.match(runtime, /run --python 3\.14 --isolated --no-project --no-build --no-config/);
@@ -177,7 +177,7 @@ test('skill-architect temporary venv runner ignores host pip and PYTHONPATH conf
   assert.equal(poisoned.status, 0, poisoned.stderr);
   assert.match(poisoned.stdout, /9\.9\.9-poison/);
   const isolated = runCommand(venvPy, ['-E', '-c', 'import yaml; print(yaml.__version__)'], { env: { PYTHONPATH: poison } });
-  assert.match(isolated.stdout, /^6\.0\.3$/m);
+  assert.match(isolated.stdout, /^6\.0\.5$/m);
 });
 
 test('skill-architect uv isolated runner ignores host uv.toml, PYTHONPATH, and surrounding projects', () => {
@@ -223,7 +223,7 @@ test('skill-architect uv isolated runner ignores host uv.toml, PYTHONPATH, and s
     '-c',
     'mods=[]\nfor n in ("yaml","rich"):\n    try:\n        m=__import__(n); mods.append(n+"="+getattr(m,"__version__","yes"))\n    except Exception as e:\n        mods.append(n+"="+type(e).__name__)\nprint(",".join(mods))\n',
   ], { cwd: project, env: hostileUvEnv });
-  assert.match(probe.stdout, /yaml=6\.0\.3/);
+  assert.match(probe.stdout, /yaml=6\.0\.5/);
   assert.match(probe.stdout, /rich=ModuleNotFoundError/);
   assert.doesNotMatch(probe.stderr + probe.stdout, /Building probe-project|Built probe-project|Required uv version/);
 

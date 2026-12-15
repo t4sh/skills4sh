@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pre-publish release invariant checks.
+// Check the annotated version tag locally or through GitHub.
 
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
@@ -14,29 +14,34 @@ if (tag !== expectedTag) {
   throw new Error(`release tag must be ${expectedTag}; got ${tag || "(none)"}`);
 }
 
-const taggedCommit = run("git", ["rev-list", "-n", "1", expectedTag]).stdout.trim();
+const refName = `refs/tags/${expectedTag}`;
+const taggedCommit = run("git", ["rev-list", "-n", "1", refName]).stdout.trim();
 if (taggedCommit !== head) {
   throw new Error(`HEAD must match ${expectedTag}; tag points to ${taggedCommit}, HEAD is ${head}`);
 }
 
-const tagType = run("git", ["cat-file", "-t", expectedTag]).stdout.trim();
+const tagType = run("git", ["cat-file", "-t", refName]).stdout.trim();
 if (tagType !== "tag") {
   throw new Error(`${expectedTag} must be an annotated signed tag, not a lightweight tag`);
 }
 
+if (process.env.GITHUB_ACTIONS === "true" && (!process.env.GITHUB_REPOSITORY || !process.env.GITHUB_TOKEN)) {
+  throw new Error("GitHub tag verification requires a repository and read token");
+}
+
 if (process.env.GITHUB_REPOSITORY && process.env.GITHUB_TOKEN) {
   await verifyGitHubTag(expectedTag, head);
+  console.log(`✓ GitHub verified ${expectedTag} and its target commit at HEAD`);
 } else {
   const verify = spawnSync("git", ["tag", "-v", expectedTag], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (verify.status !== 0) {
-    throw new Error(`${expectedTag} must have a locally verifiable GPG signature\n${verify.stderr || verify.stdout}`);
+    throw new Error(`${expectedTag} must have a locally verifiable signature`);
   }
+  console.log(`✓ Local signature verified for ${expectedTag} at HEAD`);
 }
-
-console.log(`✓ release tag ${expectedTag} is signed, points at HEAD ${head}, and the commit signature is GitHub-verified`);
 
 function exactTag() {
   const result = spawnSync("git", ["describe", "--exact-match", "--tags", "HEAD"], {
@@ -63,6 +68,9 @@ async function verifyGitHubTag(tagName, expectedHead) {
     throw new Error(`${tagName} must be an annotated signed tag; GitHub ref type is ${ref.object?.type}`);
   }
 
+  if (ref.object.sha !== run("git", ["rev-parse", refName]).stdout.trim()) {
+    throw new Error(`Local tag object differs from GitHub for ${tagName}`);
+  }
   const tagObject = await githubJson(`/repos/${process.env.GITHUB_REPOSITORY}/git/tags/${ref.object.sha}`);
   if (tagObject.object?.sha !== expectedHead) {
     throw new Error(`${tagName} tag object points to ${tagObject.object?.sha}, not HEAD ${expectedHead}`);
