@@ -12,8 +12,8 @@ Read or run scripts only when the task needs deterministic inspection or scaffol
 
 ## Runner rules
 
-- Validation and inspection need Python 3.10–3.14 plus the version-and-hash-pinned [Python dependency file](../assets/scripts/requirements.txt). Use an isolated runner: `run_uv.py` first, a temporary virtual environment as fallback. Never install validation dependencies into the global Python environment.
-- The upper bound comes from the pin: PyYAML 6.0.3 publishes wheels for CPython 3.8 through 3.14 only ([PyPI](https://pypi.org/project/PyYAML/6.0.3/#files), checked 2026-11-21), and both runners refuse source builds. On a newer interpreter the install stops with `No matching distribution found` (pip) or `no usable wheels` (uv); follow [Interpreter selection](#interpreter-selection) instead of changing the pin or allowing a build.
+- Validation and inspection need Python 3.10–3.15 plus the version-and-hash-pinned [Python dependency file](../assets/scripts/requirements.txt). Use an isolated runner: `run_uv.py` first, a temporary virtual environment as fallback. Never install validation dependencies into the global Python environment.
+- The upper bound comes from the pin: PyYAML 6.0.5 publishes wheels for CPython 3.10 through 3.15 only ([PyPI](https://pypi.org/project/PyYAML/6.0.5/#files), checked 2026-12-15), and both runners refuse source builds. On a newer interpreter the install stops with `No matching distribution found` (pip) or `no usable wheels` (uv); follow [Interpreter selection](#interpreter-selection) instead of changing the pin or allowing a build.
 - Run every helper with `python -E -B`. `-E` stops `PYTHONPATH` from replacing pinned PyYAML; `-B` stops Python from writing `__pycache__/` into the installed skill folder. `-E` also ignores `PYTHONDONTWRITEBYTECODE`, so `-B` must be explicit.
 - Do not use `python -I`; it drops the script directory from `sys.path` and breaks `inspect_skill.py`'s sibling import of `validate_skill.py`.
 
@@ -56,18 +56,18 @@ py -3 -E -m venv $ValidationVenv
 
 ## Interpreter selection
 
-Each runner picks its own interpreter, so the default can fall outside 3.10–3.14 even when a supported one is installed. Name a supported interpreter explicitly; every other argument stays as documented above.
+Each runner picks its own interpreter, so the default can fall outside 3.10–3.15 even when a supported one is installed. Name a supported interpreter explicitly; every other argument stays as documented above.
 
 | Runner | Check | When the default is unsupported |
 |---|---|---|
-| uv | The run stops before the helper starts with `pyyaml==6.0.3 has no usable wheels` | Insert `--python 3.14` (or any minor from 3.10 to 3.14) directly after `run`: `run_uv.py" run --python 3.14 --isolated --no-project --no-build --no-config --with-requirements ...` |
+| uv | The run stops before the helper starts with `pyyaml==6.0.5 has no usable wheels` | Insert `--python 3.14` (or any minor from 3.10 to 3.15) directly after `run`: `run_uv.py" run --python 3.14 --isolated --no-project --no-build --no-config --with-requirements ...` |
 | venv, macOS or Linux | `python3 --version` | Create the environment with a versioned interpreter: `python3.14 -E -m venv "$VALIDATION_VENV"` |
 | venv, Windows | `py -3 --version` (`py --list` shows installed versions) | `py -3.14 -E -m venv $ValidationVenv` |
 
 By default uv downloads a managed interpreter when the requested version is not installed ([uv Python versions](https://docs.astral.sh/uv/concepts/python-versions/), checked 2026-11-21). Where downloads are not allowed, add `--no-python-downloads` after `run`; uv then fails with `No interpreter found` instead of fetching one.
 
-Done when the runner's interpreter reports a version from 3.10 to 3.14 and `import yaml` succeeds in it, or no such interpreter can be selected and that is reported under [Availability reporting](#availability-reporting).
+Done when the runner's interpreter reports a version from 3.10 to 3.15 and `import yaml` succeeds in it, or no such interpreter can be selected and that is reported under [Availability reporting](#availability-reporting).
 
 ## Availability reporting
 
-A helper that starts and reports findings produced an available result, even when validation exits non-zero. Retry with the temporary-environment fallback only when `uv`, dependency resolution, or helper startup fails. An interpreter outside 3.10–3.14 is a setup failure, not a validation result: apply [Interpreter selection](#interpreter-selection) and retry that runner first. Report validation or inspection as unavailable only after both isolated runner paths are unavailable or fail; name the attempted commands and setup errors, including the interpreter versions found. Do not silently substitute shape checks for YAML validation.
+A helper that starts and reports findings produced an available result, even when validation exits non-zero. Retry with the temporary-environment fallback only when `uv`, dependency resolution, or helper startup fails. An interpreter outside 3.10–3.15 is a setup failure, not a validation result: apply [Interpreter selection](#interpreter-selection) and retry that runner first. Report validation or inspection as unavailable only after both isolated runner paths are unavailable or fail; name the attempted commands and setup errors, including the interpreter versions found. Do not silently substitute shape checks for YAML validation.

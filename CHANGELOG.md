@@ -4,11 +4,20 @@ All notable changes to **skills4sh** are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Per-skill versions evolve independently from the package version. See [SECURITY.md](SECURITY.md) for supported versions.
+Per-skill versions evolve independently from the collection version. See [SECURITY.md](SECURITY.md) for supported versions.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-15
+
+### Breaking changes
+
+- GitHub Releases are now the only release channel. The `skills4sh` npm package and custom installer are retired. Existing copies and older downloads remain usable. Install with `npx skills@latest add t4sh/skills4sh --skill agent-memory --copy` or [copy a complete skill folder from the release](README.md#install-and-try-it). Preserve local edits before updating.
+
 ### Added
+
+- Release checks verify the skill inventory and file hashes in the committed archive. The tag workflow verifies the signed tag and its target commit on GitHub.
+- Skill Architect 2.1.0 supports Python 3.10–3.15 with hash-pinned PyYAML 6.0.5 wheels.
 
 - Agent Memory 3.1.0 can hand unfinished work to another agent without writing files. Use `--evidence-links` to check local citations in active decisions and conventions. The checker also preserves years below 0100.
 - Eleventy Nunjucks 1.2.0 covers Build Awesome alpha.13 and the updated Nunjucks fork. Header checks now work with the site's existing host.
@@ -19,7 +28,6 @@ Per-skill versions evolve independently from the package version. See [SECURITY.
 - Init Rulebook 2.0.1 separates skill, rulebook and pointer updates and narrows recovery reads.
 - Localhost Screenshots 4.0.1 verifies the document behind a capture, reports setup failures with exit 2 and rejects stale CI reports. Tested with Playwright 1.66.0.
 - Skill Architect 2.0.2 clarifies audit evidence and the name-only default in current Codex CLI skill lists.
-
 - Skill Architect 2.0.1 clarifies the Grok and OpenClaw installation examples. The README shows how to select a branch with a slash in its name and return to the default branch.
 
 ## [0.8.0] — 2026-11-21
@@ -496,7 +504,8 @@ Tooling-hardening pack. Closes the meta-verification gap surfaced by the fresh-e
 ### Added
 - Initial public release of the `skills4sh` package.
 
-[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/t4sh/skills4sh/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/t4sh/skills4sh/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/t4sh/skills4sh/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/t4sh/skills4sh/compare/v0.6.0...v0.7.0

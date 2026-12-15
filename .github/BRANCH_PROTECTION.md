@@ -1,6 +1,6 @@
 # Branch Protection Contract
 
-Protect `main` and require pull requests to pass these **15 checks** before merge:
+Protect `main` and require pull requests to pass these **17 checks** before merge:
 
 - `Validate Skills / validate (22)`
 - `Validate Skills / validate (24)`
@@ -16,9 +16,11 @@ Protect `main` and require pull requests to pass these **15 checks** before merg
 - `CodeQL / Analyze (actions)`
 - `CodeQL / Analyze (javascript-typescript)`
 - `Dependency review / dependency-review`
+- `gitleaks / gitleaks`
+- `gitleaks / scan`
 - `Branch Protection Drift / assert protection matches .github/branch-protection.expected.json`
 
-The validate job includes installer tests, drift checks, content-hash checks, and the npm package payload guard. The release guard includes the bin/tag parity check and npm pack smoke test. The branch-protection-drift check asserts that the live config on `refs/heads/main` matches the checked-in snapshot at `.github/branch-protection.expected.json` — making the required-checks list itself self-verifying.
+Validation covers the skill suite, metadata, hashes and committed archive. Release Guards checks tooling parity and the archive on every PR. GuardSkills scans all six skills, with the four listed skills individually required. The branch-protection-drift check asserts that the live config on `refs/heads/main` matches the checked-in snapshot at `.github/branch-protection.expected.json` — making the required-checks list itself self-verifying.
 
 Additional policies enforced on `refs/heads/main`:
 
@@ -26,7 +28,7 @@ Additional policies enforced on `refs/heads/main`:
 - **Linear history required** (`required_linear_history: true`) — no merge commits.
 - **Conversation resolution required** before merge.
 - **No force pushes, no deletions, no fork-syncing.**
-- **Admin bypass disabled** (`enforce_admins: true` since v0.4.6) — administrators are also subject to all configured branch protection rules. No admin escape hatch for force-push, deletion, or check-bypass. **Practical consequence: direct push to `main` from admin is rejected** with `protected branch hook declined` because the pushed commit hasn't satisfied the 19 required status checks yet (chicken-and-egg with direct push). Use PR flow.
+- **Admin bypass disabled** (`enforce_admins: true` since v0.4.6) — administrators are also subject to all configured branch protection rules. No admin escape hatch for force-push, deletion, or check-bypass. **Practical consequence: direct push to `main` from admin is rejected** with `protected branch hook declined` because the pushed commit hasn't satisfied the 17 required status checks yet (chicken-and-egg with direct push). Use PR flow.
 
 The full snapshot lives at `.github/branch-protection.expected.json` and is the source of truth.
 
@@ -58,4 +60,4 @@ Same pattern applies if you ever need to retire / replace a required check entir
 4. Commit and push the snapshot via direct push (now allowed)
 5. Re-enable `enforce_admins`
 
-Publishing is allowed only from an annotated signed `vX.Y.Z` tag that points at the workflow checkout commit. `npm-publish.yml` verifies the tag before publish and verifies npm registry metadata after publish, including the pinned `undici` bundle declaration, `gitHead`, and provenance attestation.
+Publish a GitHub Release only after the tag job in `release.yml` verifies the signed, annotated version tag and its target commit. See the [release runbook](../docs/RELEASE_PROCESS.md).

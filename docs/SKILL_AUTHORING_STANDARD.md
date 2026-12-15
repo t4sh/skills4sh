@@ -107,7 +107,7 @@ Write for the surface's consumer:
 | References | Branch-specific recipes, schemas, troubleshooting, and host adapters |
 | Author-only footer | Eval entrypoints, benchmark methodology, and provenance |
 
-Frontmatter is not only installer metadata: the description supports retrieval, and compatibility can determine whether execution is possible. Keep required capability checks visible before action; link host-specific recipes at the step that needs them.
+The description helps hosts select skills. Compatibility helps them decide whether a skill can run. Keep required capability checks visible before action; link host-specific recipes at the step that needs them.
 
 Keep `SKILL.md` as the entrypoint:
 
@@ -165,6 +165,7 @@ Run before opening a PR; CI re-runs the same checks.
 7. `node bin/hash-check.mjs`
 8. `npm run check:pr-skill-audit` — on PRs, verifies the evidence table and checklist-before-patch attestations when skill content or skill-standard tooling changes.
 9. `npm test` — for checker/tooling changes and any skill-standard rule changes.
+10. `npm run check:distribution` — after committing, verify the archive from HEAD.
 
 ### Judgment gate (cite + fixture, cannot be automated)
 
@@ -183,4 +184,4 @@ New skills should follow this standard by default. Existing skills do not need c
 - Leaner `SKILL.md` entrypoints
 - Detailed content in `references/`
 - Working examples or scripts only when they materially improve reuse
-- Clean drift, hash, guardskills, and pack checks
+- Clean drift, hash, guardskills, and committed archive checks

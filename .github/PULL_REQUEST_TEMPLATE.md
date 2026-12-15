@@ -22,8 +22,8 @@
 - [ ] Skill: `init-rulebook`
 - [ ] Skill: `localhost-screenshots`
 - [ ] Skill: `skill-architect`
-- [ ] Installer / CLI (`bin/`, package metadata, npm payload)
-- [ ] CI / release / security (`.github/`, `.security/`, branch protection, publishing)
+- [ ] Development tools, installation guidance or source archives
+- [ ] CI / release / security (`.github/`, `.security/`, branch protection, signed tags)
 - [ ] Documentation only
 - [ ] Repository / general maintenance
 
@@ -59,8 +59,8 @@ Run the full local suite before requesting review. If a check is not applicable 
 | `npm run check:guardskills` | All PRs touching skills or `.security/`; recommended for all PRs | |
 | `node bin/hash-check.mjs` | All PRs touching `skills/` or `skills-lock.json`; recommended for all PRs | |
 | `npm test` | All PRs | |
-| `npm run check:pack` | Package payload, README/LICENSE, installer, or release metadata changes | |
-| `npm run check:release` | Package version, release, or publish-path changes | |
+| `npm run check:distribution` | Committed skill archive, CI or release changes | |
+| `npm run check:release` | Signed version tag only, after merge | |
 
 CI still enforces the protected checks listed in [.github/BRANCH_PROTECTION.md](.github/BRANCH_PROTECTION.md). All PRs, including maintainer PRs, must wait for the required checks to pass before merge.
 
@@ -89,7 +89,7 @@ Complete this checklist for any PR that modifies files under `skills/`.
 ### Isolation (AST06)
 - [ ] `.security/<name>.yaml` `execution_context` accurately reflects network and filesystem needs
 - [ ] No new network access beyond what's documented
-- [ ] Install scripts restricted to agent skill destination paths (`.agents/skills/`, `.claude/skills/`, or equivalent system default)
+- [ ] Installation guidance preserves existing edits and copies the full skill folder
 
 ### Scanning (AST08)
 - [ ] `npx guardskills add t4sh/skills4sh --skill <name> --dry-run` passes, or `npm run check:guardskills` passes for the touched skill

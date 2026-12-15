@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-// Dependencies are locked separately from the published installer package.
+// Dependencies are locked in the Eleventy fixture, separately from the private root project.
 const require = createRequire(new URL('./fixtures/eleventy/package.json', import.meta.url));
 const nunjucks = require('nunjucks');
 import { Eleventy, compile, eleventyUrl } from './fixtures/eleventy/runtime.mjs';

@@ -76,7 +76,7 @@
     {
       "name": "PyYAML",
       "registry": "pypi",
-      "pinned": "6.0.3",
+      "pinned": "6.0.5",
       "files": [
         "skills/skill-architect/assets/scripts/requirements.txt",
         "skills/skill-architect/SKILL.md",

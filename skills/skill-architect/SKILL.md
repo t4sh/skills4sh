@@ -2,10 +2,10 @@
 name: skill-architect
 description: "Create, audit, and refactor portable agent skills (`SKILL.md`). Use when asked to \"plan a skill\", \"create a skill\", \"review a skill\", \"fix skill validation errors\", \"improve a skill\", \"compare skill rubrics\", \"distill a skill from sessions\", \"reconcile skill plans\", or \"teach skill authoring\"; when turning a recurring workflow into reusable agent instructions; when a skill is not triggering; when paths include `skills/*/SKILL.md`; or when the request concerns skill trigger descriptions, skill evals, or skill-authoring rubrics such as skill-creator or Skill Development. Not for running another skill that the request names (for example \"use skill-creator\"), for employee, game, or other non-agent skills, or for general prompt writing."
 license: MIT
-compatibility: macOS, Linux, or Windows; optional helper scripts require Python >=3.10; validation and inspection require PyYAML 6.0.3 on Python 3.10-3.14
+compatibility: macOS, Linux, or Windows; optional helper scripts require Python >=3.10; validation and inspection require PyYAML 6.0.5 on Python 3.10-3.15
 metadata:
   author: t4sh
-  version: "2.0.2"
+  version: "2.1.0"
   tags: skill-authoring, skill-creator, skill-review, skill-rubric, agent-skills, multi-agent, anthropic, openai, grok, openclaw
 ---
 
@@ -80,6 +80,6 @@ Optional helper scripts live under `assets/scripts/` so they ship as inert skill
 | [`assets/scripts/scaffold_skill.py`](assets/scripts/scaffold_skill.py) | Create a starter skill folder; `--author` sets `metadata.author` (omitted otherwise) and `--openai-yaml` adds a Codex `agents/openai.yaml` |
 | [`assets/scripts/run_uv.py`](assets/scripts/run_uv.py) | Start `uv` after removing inherited `UV_*` host configuration |
 
-Validation and inspection need Python 3.10–3.14 plus the hash-pinned [Python dependency file](assets/scripts/requirements.txt) in an isolated runner, with every helper run as `python -E -B`. Never install validation dependencies into the global Python environment, and do not use `python -I`. Use the [helper runtime](references/helper-runtime.md) for exact uv, venv, and PowerShell commands, interpreter selection, helper limits, and when to report a helper unavailable.
+Validation and inspection need Python 3.10–3.15 plus the hash-pinned [Python dependency file](assets/scripts/requirements.txt) in an isolated runner, with every helper run as `python -E -B`. Never install validation dependencies into the global Python environment, and do not use `python -I`. Use the [helper runtime](references/helper-runtime.md) for exact uv, venv, and PowerShell commands, interpreter selection, helper limits, and when to report a helper unavailable.
 
 **Author-only:** to evaluate Skill Architect itself, use the [mode scenario catalog](assets/evals/scenarios.json) as described in [Eval methodology](references/eval-methodology.md#evaluating-skill-architect-itself); skip it for any other task.
