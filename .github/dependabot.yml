@@ -23,7 +23,7 @@ updates:
       timezone: Etc/UTC
     open-pull-requests-limit: 5
     commit-message:
-      prefix: ci(deps)
+      prefix: ci
       include: scope
     labels:
       - dependencies
