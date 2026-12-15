@@ -9,7 +9,7 @@ description: >-
 tags: [session, review, release, swot, localhost-screenshots, discord-harvest, eleventy-nunjucks, agent-memory, init-rulebook, skill-architect]
 source: claude-code
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-15
 status: active
 ---
 
@@ -31,7 +31,7 @@ status: active
 ## Open Threads
 
 - The `npm-publish.yml` run for v0.8.0 shows failed, but the release succeeded. `Publish to npm` logged `+ skills4sh@0.8.0` at 21:57:05 UTC on 2026-11-20; `Verify published registry metadata` gave up at 22:02:19 UTC, and the registry served the version shortly after. The lag exceeded the roughly five-minute budget in `bin/verify-published.mjs` (earlier measurements were 126s and 158s). Per the runbook the run is left as is. Raising the budget changes `bin/`, which forces a package bump under the bin/tag parity rule, so fold it into the next release.
-- No skill was forward-tested by a fresh agent in this round; the new eval scenarios are expectations, not recorded runs.
+- Correction from the November audit record. A fresh agent exercised one fixture for each of the six repo skills on the review branch. The report did not record the exact branch revision. Separately, two native Codex CLI 0.171.0 processes received the same arithmetic prompt from nested project directories. Only the project with a startup pointer returned the random label from its rule. These trials predate the published-package checks above. They do not establish that every scenario ran against the released archive.
 - Not verified: the `localhost-screenshots` redirect guard against HTTPS or Portless targets and on Linux or Windows; its host-browser path against a live host tool; the pixelmatch threshold measurements on any page or machine other than one fixture on macOS.
 - CI and the publish workflow build the helper environment with the runner's `python3`. The pinned PyYAML 6.0.3 has no wheel for Python 3.15, so those jobs will fail when the runner's default Python reaches 3.15 unless the pin or the interpreter choice changes first.
 - `discord_api` keeps the bot token in a mode-600 temp file while `curl` runs. It is removed on return and on INT, TERM and HUP; only `SIGKILL` can leave it behind.

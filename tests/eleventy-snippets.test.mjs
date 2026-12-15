@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, delimiter } from 'node:path';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { execFileSync, spawnSync } from 'node:child_process';
 
@@ -49,6 +49,90 @@ function recipes() {
   return filters;
 }
 
+// Keep prerelease dependencies separate. Use normal file output because alpha.13
+// can fail to serialize page.rawInput for server templates with --to=json.
+const stableCli = fileURLToPath(new URL('./fixtures/eleventy/node_modules/@11ty/eleventy/cmd.cjs', import.meta.url));
+const alphaCli = fileURLToPath(new URL('./fixtures/buildawesome/node_modules/@awesome.me/buildawesome/cmd.js', import.meta.url));
+
+function build(root, cli, ...args) {
+  const result = spawnSync(process.execPath, [cli, '--input=content', '--output=out', ...args], {
+    cwd: root, encoding: 'utf8', timeout: 30_000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+}
+
+test('the migration checklist includes the data and server files picked up by v4', t => {
+  const root = fixture(t);
+  const checklist = firstAfter(doc('references/build-awesome-v4.md'), '## Collision audit', 'text');
+  const files = {
+    'a.njk': '{{ title | default("missing") }}',
+    'a.data.json': '{"title":"JSON data"}',
+    'b.njk': '{{ title | default("missing") }}',
+    'b.data.ts': 'export default { title: "TS data" }',
+    'c.server.ts': 'export function render(): string { return "TS template"; }',
+  };
+  file(root, 'package.json', '{"type":"module"}');
+  for (const [name, input] of Object.entries(files)) file(root, 'content/' + name, input);
+  const output = name => join(root, 'out', name, 'index.html');
+  const page = name => readFileSync(output(name), 'utf8').trim();
+  build(root, stableCli);
+  assert.equal(page('a'), 'missing');
+  assert.equal(page('b'), 'missing');
+  assert.equal(existsSync(output('c')), false);
+  build(root, alphaCli);
+  assert.equal(page('a'), 'JSON data');
+  assert.equal(page('b'), 'TS data');
+  assert.equal(page('c'), 'TS template');
+  for (const name of Object.keys(files).filter(n => !n.endsWith('.njk'))) {
+    assert.ok(checklist.split(/\s+/).includes('*' + name.slice(1)), name);
+  }
+});
+
+test('v4 applies repeated configs in order and renders async captures, macros and include context', t => {
+  const root = fixture(t);
+  file(root, 'first.mjs', `export default function(c) {
+    c.addFilter('chosen', () => 'first');
+    c.addAsyncFilter('upperAsync', async value => value.toUpperCase());
+  }`);
+  file(root, 'second.mjs', "export default c => { c.addFilter('chosen', () => 'second'); };");
+  file(root, 'content/_includes/card.njk', '<b>{{ name }}</b>');
+  file(root, 'content/index.njk', [
+    '{{ "" | chosen }}',
+    '{% set result %}{{ "a" | upperAsync }}{% endset %}{{ result }}',
+    '{% macro label(x) %}{{ x | upperAsync }}{% endmacro %}{{ label("b") }}',
+    '{% include "card.njk" with { name: "card" } %}{{ name | default("outer") }}',
+  ].join('|'));
+  build(root, alphaCli, '--config=first.mjs', '--config=second.mjs');
+  assert.equal(readFileSync(join(root, 'out/index.html'), 'utf8').trim(), 'second|A|B|<b>card</b>outer');
+});
+
+test('v4 rejects a permalink outside the output directory before writing a file', t => {
+  const root = fixture(t);
+  file(root, 'content/index.njk', '---\npermalink: ../outside.html\n---\nbody');
+  const result = spawnSync(process.execPath, [alphaCli, '--input=content', '--output=out'], {
+    cwd: root, encoding: 'utf8', timeout: 30_000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /permalinkBypassOutputDir|outside.*output/i);
+  assert.equal(existsSync(join(root, 'outside.html')), false);
+});
+
+test('an explicit passthrough mapping can ship ignored files in both versions', t => {
+  for (const cli of [stableCli, alphaCli]) {
+    const root = fixture(t);
+    file(root, '.gitignore', 'content/assets/\ncontent/hidden.njk\n');
+    file(root, 'content/assets/styles.css', 'body {}');
+    file(root, 'content/hidden.njk', 'hidden');
+    file(root, 'content/index.njk', 'visible');
+    file(root, 'eleventy.config.mjs', 'export default c => { c.addPassthroughCopy({"content/assets": "assets"}); };');
+    build(root, cli);
+    assert.equal(readFileSync(join(root, 'out/assets/styles.css'), 'utf8'), 'body {}');
+    assert.equal(existsSync(join(root, 'out/hidden/index.html')), false);
+  }
+});
+
 test('actual minimal page and chained layout snippets render frontmatter as data', async t => {
   const [page, layout] = blocks(doc('SKILL.md').split('## Minimal layout reminder')[1], 'nunjucks');
   const [output] = await render(t, {
@@ -89,6 +173,29 @@ test('template preprocessing and untrusted Markdown data have distinct trust bou
   assert.doesNotMatch(filters.get('md')(untrusted), /<img/);
   const outputs = await render(t, { 'index.md': '{{ 7 * 7 }}' });
   assert.equal(outputs[0].content.trim(), '<p>49</p>');
+});
+
+test('documented Markdown output renders formatting and keeps external data inert', async t => {
+  const example = firstAfter(doc('references/filters.md'), '## Rendering Markdown data', 'nunjucks');
+  assert.ok(example, 'missing Markdown output example');
+  const renderer = blocks(doc('references/filters.md'), 'js')[0]
+    .replace('require("markdown-it")', `require(${JSON.stringify(require.resolve('markdown-it'))})`);
+  const [output] = await render(t, {
+    '_data/external.json': JSON.stringify({ text: '**bold** {{ 7 * 7 }} <em>raw</em>' }),
+    'index.njk': example,
+  }, `const register = { exports: {} };
+    (function(module) { ${renderer} })(register);
+    register.exports(c);`);
+  assert.equal(output.content.trim(), '<p><strong>bold</strong> {{ 7 * 7 }} &lt;em&gt;raw&lt;/em&gt;</p>');
+});
+
+test('stable eval manifests match the locked Eleventy fixture', () => {
+  const fixture = require('./package.json');
+  const catalog = JSON.parse(doc('assets/evals/scenarios.json'));
+  const manifests = catalog.cases.filter(c => c.files?.['package.json'])
+    .map(c => JSON.parse(c.files['package.json'])).filter(p => p.name === fixture.name);
+  assert.ok(manifests.length);
+  for (const manifest of manifests) assert.deepEqual(manifest, fixture);
 });
 
 test('cascade preserves documented precedence and computed values', async t => {

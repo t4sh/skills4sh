@@ -183,10 +183,13 @@ python3 -m venv /tmp/skills4sh-python
 /tmp/skills4sh-python/bin/python -m pip --isolated install --require-hashes --only-binary=:all: -r skills/skill-architect/assets/scripts/requirements.txt
 export SKILL_TEST_PYTHON=/tmp/skills4sh-python/bin/python
 npm ci --prefix tests/fixtures/eleventy --ignore-scripts --no-audit --no-fund
+npm ci --prefix tests/fixtures/buildawesome --ignore-scripts --no-audit --no-fund
 npm ci --prefix tests/fixtures/visual --ignore-scripts --no-audit --no-fund
 ```
 
-Isolation tests require `uv` 0.12.16+ on `PATH` (CI pins that version with `astral-sh/setup-uv`). On Windows, use the virtual environment's `Scripts/python.exe` and set `SKILL_TEST_PYTHON` in the calling shell. The Eleventy and visual fixtures each have their own lockfile. PNG comparison tests run the bundled `compare.js` against real PNGs with pixelmatch 8.0.0. The render tests cover stable Eleventy 3.1.8, Nunjucks 3.2.4, and the Tailwind 4.3.3 selector recipe; they do not certify the v4 alpha migration or browser/nginx deployment recipes.
+Isolation tests require `uv` 0.12.16+ on `PATH` (CI pins that version with `astral-sh/setup-uv`). On Windows, use the virtual environment's `Scripts/python.exe` and set `SKILL_TEST_PYTHON` in the calling shell. The three fixtures use separate lockfiles. PNG comparison tests run the bundled `compare.js` against real PNGs with pixelmatch 8.0.0. Stable tests cover Eleventy 3.1.8, Nunjucks 3.2.4 and the Tailwind 4.3.5 selector recipe. The Build Awesome fixture exercises specific v4 migration cases with emitted files. Verify site-specific migrations, watch behavior and deployment separately.
+
+The weekly Upstream Drift workflow audits each fixture lockfile. Run `npm audit --prefix tests/fixtures/eleventy --package-lock-only --ignore-scripts` for the stable fixture and repeat for `buildawesome` and `visual`. Update copied stable manifests in the Eleventy evaluation catalog alongside the fixture and its lockfile. Track the compatible markdown-it release line in `.github/upstream-pins.json`.
 
 `bin/` contains the repository checks (Node 22+, ESM). Changes here are tooling changes — keep them covered by `tests/`, run the full local check suite, and follow the supply-chain posture in [SECURITY.md](SECURITY.md).
 

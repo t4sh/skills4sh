@@ -92,7 +92,7 @@ if (uv.error || uv.status !== 0) {
 }
 
 // --- Rendering/comparison fixture installs --------------------------------
-for (const fixture of ['eleventy', 'visual']) {
+for (const fixture of ['eleventy', 'buildawesome', 'visual']) {
   const fixtureModules = join(root, 'tests', 'fixtures', fixture, 'node_modules');
   if (!existsSync(fixtureModules)) {
     problems.push({

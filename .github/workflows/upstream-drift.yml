@@ -2,7 +2,7 @@ name: Upstream Drift
 
 # Compares the versions and links the skills pin with upstream, once a week.
 #
-# Why: skills state dated facts — "Eleventy 3.1.8", "playwright@1.65.1", a
+# Why: skills state dated facts — "Eleventy 3.1.8", "playwright@1.66.0", a
 # link to a vendor's documentation. Those decay silently. The 2026-11 review
 # found five skills carrying facts that had been stale for weeks because
 # nothing compared them with their sources.
@@ -14,10 +14,10 @@ name: Upstream Drift
 #     count as broken; blocks, timeouts and server errors are "unverified")
 #
 # What it does with the result: opens one tracking issue titled "Upstream
-# drift report", rewrites that issue's body on later runs, and closes it when
-# a run finds no drift. It never fails a pull request — it is not triggered
-# by one and is not a required check. The job fails only when the check
-# itself cannot run (exit 2: bad arguments or an invalid pins file).
+# drift report", updates it on confirmed drift and closes it only after a
+# complete recovery. An incomplete run with no confirmed drift fails without
+# changing the issue. Fixture audits run independently and have no issue access.
+# Neither job runs on pull requests.
 #
 # Run it locally with `npm run check:upstream`.
 
@@ -31,6 +31,20 @@ permissions:
   contents: read
 
 jobs:
+  audit:
+    name: Audit ${{ matrix.fixture }} fixture
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [eleventy, buildawesome, visual]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm audit --prefix tests/fixtures/${{ matrix.fixture }} --package-lock-only --ignore-scripts
+
   check:
     name: compare pinned versions and links with upstream
     runs-on: ubuntu-latest
@@ -53,9 +67,11 @@ jobs:
           status=$?
           set -e
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          # 0 = no drift, 1 = drift (reported through the issue below).
-          # Anything else means the check could not run: fail the job.
+          # 0 = verified recovery, 1 = confirmed drift, 3 = incomplete.
+          # A missing report or any other failure must leave the issue alone.
+          test -s "$RUNNER_TEMP/upstream-drift.md"
           if [ "$status" -ge 2 ]; then
+            cat "$RUNNER_TEMP/upstream-drift.md"
             exit "$status"
           fi
 
@@ -82,6 +98,9 @@ jobs:
             else
               gh issue create --title "$title" --body-file "$report"
             fi
+          elif [ "$STATUS" != "0" ]; then
+            echo "Verification incomplete. Leaving the tracking issue unchanged."
+            exit 1
           elif [ -n "$number" ]; then
             gh issue close "$number" --comment "No drift on the latest run: $RUN_URL"
             echo "Closed issue #$number"

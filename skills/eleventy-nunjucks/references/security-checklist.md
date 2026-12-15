@@ -39,8 +39,8 @@ Canonical XSS, CSP, passthrough, and secrets audit for Eleventy + Nunjucks sites
   # List every | safe use — review each line
   grep -rnE "\|\s*safe\b" src/
   ```
-  Acceptable: trusted authored HTML, content rendered by `md` filter with `html: false`, output of `jsonScript`/`jsonCompact` inside `<script>`.
-  Unacceptable: anything from `_data/*.json` that originates from a CMS, form, or external feed.
+  Acceptable cases include trusted authored HTML, [reviewed Markdown output](filters.md#rendering-markdown-data) in an HTML body, and `jsonScript`/`jsonCompact` output inside `<script>`.
+  Never mark raw CMS, form or feed input safe. A JSON file is a data source, not a trust guarantee.
 
 - [ ] **Shortcodes escape their arguments.** Eleventy marks shortcode return values as safe HTML, so autoescape never sees them. Read each registered shortcode; every argument interpolated into markup must be escaped or allow-listed inside the function (see `filters.md` § Shortcodes vs filters).
   ```bash
@@ -330,7 +330,7 @@ If the site has any forms (contact, signup, search):
 - [ ] **CI uses the repository’s lockfile-preserving install command** (`pnpm install --frozen-lockfile`, `npm ci`, or the project-manager equivalent).
 - [ ] **`packageManager` field in `package.json` is pinned to an exact version.**
 - [ ] **Dependabot or equivalent is enabled.**
-- [ ] **Security advisories for critical dependencies (`@11ty/eleventy`, `markdown-it`, `tailwindcss`) are triaged and patched within the project’s documented severity-based SLA.**
+- [ ] **Security advisories for critical dependencies (`@11ty/eleventy`, the resolved Nunjucks implementation, `markdown-it`, `tailwindcss`) are triaged and patched within the project’s documented severity-based SLA.**
 - [ ] **No `*` or `latest` version specifiers in `package.json`.**
   ```bash
   grep -nE '"\^?[*]"|"\^?latest"' package.json

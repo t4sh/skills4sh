@@ -4,7 +4,7 @@
 
 skill:
   name: eleventy-nunjucks
-  version: "1.2.0"
+  version: "1.3.0"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,21 +13,21 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: 5cdc7f39210706efcae4b2398254a6116d61111e35b77b53d18c4fdac4eb670c
+    assets/evals/scenarios.json: 5397cc8a16feeb0a3e12f7c899804e7b21473622bca8627a36d946744eb0dda3
     assets/icon.svg: a1ab74f6044fd0eb42aa60f36fa27c63247a4f0e84e8c3df9333f05b7b13f151
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/build-awesome-v4.md: aaf869331647485939d21544655e9f4ea29b9cbb120d87508c4070d7e8c5eb74
-    references/build-pipeline.md: a6cde0b6295c64af7f49b0101ba2f094428f2670df8d5976618b49d28dec9982
-    references/conventions.md: 143efbe6f24ab132c6a5e4a3b73bdc091f8104cc63e2522be2a214156a5f0501
+    references/build-awesome-v4.md: 61560a3aea2c3e793683cba66b2e117c024dac980928904827224d383511911c
+    references/build-pipeline.md: 5bf97e02e1cc147fc094c78c5f54673eff851aa27c62bc9b4e20040052b14dbf
+    references/conventions.md: ede44a5f9990a367b894ea02459b4ab6748079fe867432678db30a4117567030
     references/data-cascade.md: 739d519fdf92f506b6170f7215d3fb86a5c10410b4b1a736e660731711922de9
-    references/eleventy-config-api.md: d5c725bbb2f8240f093b861e7112a7c7b7186727b2a26729e65d77c69f137849
-    references/filters.md: 9a65edefd3211362eaef5b9972a91d9ce15ea6cf6ddaf1d9fc81610b892e702a
+    references/eleventy-config-api.md: 6414b8bff0172fb4358f110b4c08e8f3b9757e78576a5f5ee8b4ed93931db2a7
+    references/filters.md: a909c97bda250a97012e668e766500ce79345902dd1b02fa9d3545104d30fca7
     references/nunjucks-syntax.md: d431155dd3b2200ae17bb02535d597e8207b8ce2342ff2ddb911b82ec923a238
     references/production-patterns.md: 8a3aaa0ee43c85e3a9190f5ce65504eed202003cb89b151fbb696c311e7b3a7a
     references/review-shipping.md: 6389e1f39767d1f76e6c821353b8c7c23f1c7ef345d67c5c7ee95f62aeb3754b
-    references/security-checklist.md: d27645a1babed8cd52116eb373f1e961802a87ac7b1d5ad9384fdfbddd5046d5
-    references/troubleshooting.md: abf39e6e0ca87542fdaf9721c766f6f050caa3420655a900b6fa8de14378e154
-    SKILL.md: a29a2288859eeef1f01a69ce9ea301e3951ec09cd53b8e04bed8348eaa799b3b
+    references/security-checklist.md: fcdc4e9e114ba1ee10c7e7b812d19415b14dd79c6a1b99fb031dbaf1ce407311
+    references/troubleshooting.md: b4effc6bc1d592b16ed9fcedea344c9d3453ecc3b37a7693b23aa844d1e9d658
+    SKILL.md: 2eb5ee890d03cca6b1c6a4bde67440e13fd9ab15fccf96d9b21d9d4b8d2a9d05
     agents/openai.yaml: 4f83f2cdeaf4b1d5487da069a35123aa50be0308943528596db80cd17a43c6c0
 permissions:
   alwaysAllow: []
@@ -53,9 +53,9 @@ dependencies:
     reason: "Optional, exactly pinned Build Awesome v4 prerelease migration track"
   - name: markdown-it
     type: npm
-    optional: false
-    version: ">=14.0.0"
-    reason: "Markdown engine used in all referenced project patterns"
+    optional: true
+    version: "^14.3.4 || ^15.1.0"
+    reason: "Reviewed Markdown renderer versions for stable and prerelease project examples"
   - name: tailwindcss
     type: npm
     optional: true

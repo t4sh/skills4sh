@@ -104,6 +104,8 @@ jobs:
           OWNER="${GITHUB_REPOSITORY%/*}"
           REPO="${GITHUB_REPOSITORY#*/}"
 
+          # GraphQL binds $owner and $repo from -F. Keep them literal in the query.
+          # shellcheck disable=SC2016
           gh api graphql \
             -F owner="$OWNER" \
             -F repo="$REPO" \

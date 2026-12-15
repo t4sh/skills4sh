@@ -9,7 +9,7 @@ Use this file when wiring or auditing `.eleventy.js` / `eleventy.config.js`, mig
 | **ESM and async config support** | v3 supports ESM and asynchronous callbacks. Match the project’s `package.json` `type` and existing extension; CJS remains supported. |
 | **ESM plugins from CJS config** | `const { HtmlBasePlugin } = await import("@11ty/eleventy")` |
 | **Async callback** | The exported configuration callback may be async; top-level `await` additionally requires an ESM config. |
-| **Browsersync not in core (since v2)** | Use the bundled `@11ty/eleventy-dev-server` via `setServerOptions({...})`; Browsersync is opt-in through `@11ty/eleventy-server-browsersync` |
+| **Browsersync not in core (since v2)** | Use the bundled `@11ty/eleventy-dev-server`. The [Browsersync plugin](https://www.11ty.dev/docs/server-browsersync/) is deprecated. Check existing v3 plugin constraints before changing servers. Direct `browser-sync` module support in `setServerOptions` requires v4 alpha.13 or later |
 | **Image plugin v4+** | `eleventyImageTransformPlugin` from `@11ty/eleventy-img`; `htmlOptions.imgAttributes` and `returnType: "html"` need Image v6+ (`returnType` applies to the Image JS API/shortcodes). Image v7 is ESM-only and requires Node `>=22` (checked 2026-10-21) |
 | **WebC / Vue / JSX** | Separate plugins — not in core |
 | **Config discovery** | Eleventy v3 checks `.eleventy.js`, `eleventy.config.js`, `eleventy.config.mjs`, then `eleventy.config.cjs`; the first file found wins and the rest are ignored. The v4 prerelease checks `buildawesome.config.*` first; see `build-awesome-v4.md`. |
@@ -118,6 +118,20 @@ eleventyConfig.addGlobalData("build", () => ({
   builtAt: process.env.BUILT_AT || new Date().toISOString(),
 }));
 ```
+
+### Ignore and watch behavior
+
+Trace input discovery, template watching and passthrough copying separately. See the [input](https://www.11ty.dev/docs/ignores/#ignore-sources), [watch](https://www.11ty.dev/docs/watch-serve/#ignore-sources) and [passthrough](https://www.11ty.dev/docs/copy/#ignore-sources) tables.
+
+| Source | Template discovery | Template watcher | Explicit passthrough copy |
+|---|---|---|---|
+| `.gitignore` when enabled, `.eleventyignore` | Excludes matches | Excludes matches | Still copies mapped files |
+| `config.ignores` | Excludes matches | No watcher exclusion | Still copies mapped files |
+| `config.watchIgnores` | No exclusion | Excludes matches | Still copies on build, suppresses copy watching |
+
+**Version difference.** Stable 3.1.8 uses the project ignore files for its normal build watcher, including copied assets. Alpha.13 separates passthrough watching from project ignores. Check `watchIgnores` on both. An ignored file can still ship through a directory mapping. Inspect the output for unintended files.
+
+**Check the actual change.** Run a clean build in a disposable output directory. Start the project's watcher, edit only the target input and confirm the delivered bytes change. If a template edit is necessary to refresh a copied asset on v3, check the ignore files and the server's passthrough mode before adding more watch targets.
 
 ### Dev server
 

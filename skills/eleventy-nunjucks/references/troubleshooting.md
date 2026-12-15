@@ -43,13 +43,13 @@ return {
 ls -la src/assets/css/tailwind.css
 # Timestamp should update on every CSS-relevant edit
 
-# Confirm the edited file is not gitignored: Eleventy does not watch gitignored paths
+# Check the v3 build watcher's project ignores
 git check-ignore -v src/assets/css/tailwind.css
 ```
 
 **Fix:**
 - Templates and passthrough-copied files are watched without configuration; `addWatchTarget` is only for files Eleventy neither renders nor copies
-- Generated CSS that is gitignored (the example deployment profile's `src/assets/css/tailwind.css`) is not watched even when a watch target covers it; apply `conventions.md` § Asset watch target
+- For gitignored CSS, check [watcher behavior by version](eleventy-config-api.md#ignore-and-watch-behavior). On v3, follow `conventions.md` § Asset watch target when the copied file stays stale.
 - Kill and restart `pnpm dev`. `--kill-others-on-fail` only stops the sibling process when one exits non-zero; it never restarts anything
 - Hard refresh the browser (`Cmd+Shift+R`)
 
@@ -377,7 +377,7 @@ Do not switch `markdownTemplateEngine` project-wide to fix one page: it changes 
 
 ### `<` and `>` in markdown content render as `&lt;` `&gt;` literally
 
-**Cause:** The `md` filter is using `markdown-it({ html: false })`, which escapes raw HTML in the markdown source.
+**Diagnosis:** If generated `<p>` and `<strong>` tags appear as visible text, check Nunjucks autoescaping at the [Markdown output](filters.md#rendering-markdown-data). Changing `html` will not fix double escaping. If only raw HTML from the Markdown source is escaped, `markdown-it({ html: false })` is working as intended.
 
 **Fix decision:**
 - If the markdown should NEVER contain HTML: keep `html: false` (safer)

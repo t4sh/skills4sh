@@ -318,7 +318,7 @@ Turborepo caches `out/` by input hash. A rebuild that touches nothing under `src
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `dev` shows no styles initially | `build:tailwind` not run before `concurrently` | Add `pnpm run build:tailwind &&` to the dev script |
-| Edits to CSS don't trigger reload | The generated stylesheet is gitignored, and Eleventy does not watch gitignored paths even under `addWatchTarget` | `setServerPassthroughCopyBehavior("passthrough")`; see `conventions.md` § Asset watch target |
+| Edits to CSS don't trigger reload | On v3, the generated stylesheet may be gitignored even under `addWatchTarget`. On v4 also check `watchIgnores` | `setServerPassthroughCopyBehavior("passthrough")`; see `conventions.md` § Asset watch target |
 | Build is fast locally, slow in CI | Different runtime, cold caches, or repeated work | Compare timings and inputs before changing flags |
 | `out/` has dev-only files (e.g. `tailwind.css.map`) | Source-maps enabled in dev, not gated for prod | Inspect the active tool’s map flags and remove maps only under the project’s output policy |
 | Prettier mangles `.njk` indentation | Plugin not installed or wrong parser | `pnpm add -D prettier-plugin-jinja-template` and check `.prettierrc` |

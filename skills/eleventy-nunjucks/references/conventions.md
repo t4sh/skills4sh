@@ -169,7 +169,7 @@ Use only mappings for assets the project actually owns. Add specific entries for
 eleventyConfig.addWatchTarget("src/assets/");
 ```
 
-Templates and passthrough-copied files are watched during `--serve` without this line; it is needed only for files Eleventy neither renders nor copies. A watch target does not cover gitignored files: Eleventy skips `.gitignore` paths when watching, so this profile's generated, gitignored `src/assets/css/tailwind.css` never triggers a rebuild, and the copy in the output directory stays stale until another change rebuilds the site. Serve passthrough files from source during `--serve` instead:
+Templates and passthrough-copied files are watched during `--serve` without this line; it is needed only for files Eleventy neither renders nor copies. On v3.1.8 a watch target does not override project ignores. See the [version-specific ignore rules](eleventy-config-api.md#ignore-and-watch-behavior) before applying this workaround to v4. The stable build watcher skips `.gitignore` paths when watching, so this profile's generated, gitignored `src/assets/css/tailwind.css` never triggers a rebuild, and the copy in the output directory stays stale until another change rebuilds the site. Serve passthrough files from source during `--serve` instead:
 
 ```js
 eleventyConfig.setServerPassthroughCopyBehavior("passthrough");

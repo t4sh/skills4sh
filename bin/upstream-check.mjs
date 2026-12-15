@@ -10,7 +10,8 @@
 // It also checks that external links in skill prose and docs still resolve.
 //
 // Exit codes: 0 = ran (drift is reported, not failed), 1 = drift found and
-// --strict was passed, 2 = usage or configuration error.
+// --strict was passed, 2 = usage or configuration error, 3 = strict check
+// incomplete without confirmed drift. Only a verified strict run can close an issue.
 //
 // Network failures never count as drift; they are listed as unverified. Links under a
 // prefix listed in the pins file's "unverifiableLinks" are not requested at all: those
@@ -303,7 +304,7 @@ export async function runUpstreamCheck({ root, fetchImpl = fetch, links = true }
   }
 
   const drift =
-    pinResults.some((pin) => pin.status === "behind" || pin.status === "out-of-sync") ||
+    pinResults.some((pin) => ["behind", "ahead", "out-of-sync"].includes(pin.status)) ||
     linkResults.some((link) => link.status === "broken");
   return { pins: pinResults, links: linkResults, drift, errors: [] };
 }
@@ -311,7 +312,6 @@ export async function runUpstreamCheck({ root, fetchImpl = fetch, links = true }
 // Renders the result as markdown, for the terminal and for the tracking issue.
 export function formatReport(result, date = new Date().toISOString().slice(0, 10)) {
   const lines = [`Checked ${date} by \`bin/upstream-check.mjs\`.`, ""];
-  const behind = result.pins.filter((pin) => pin.status === "behind");
   const outOfSync = result.pins.filter((pin) => pin.status === "out-of-sync");
   const broken = result.links.filter((link) => link.status === "broken");
   const unverified = [
@@ -319,11 +319,17 @@ export function formatReport(result, date = new Date().toISOString().slice(0, 10
     ...result.links.filter((link) => link.status === "unverified").map((link) => `${link.url} — ${link.reason}`),
   ];
 
-  if (!result.drift) lines.push("No drift: every pinned version matches upstream and every checked link resolves.", "");
+  if (!result.drift) {
+    lines.push(unverified.length
+      ? "Verification incomplete. Keep any existing drift issue open until a complete check succeeds."
+      : "No drift detected among the checked versions and links.", "");
+  }
 
-  if (behind.length > 0) {
-    lines.push("## Pinned versions behind upstream", "", "| Package | Tracks | Pinned | Upstream | Files |", "|---|---|---|---|---|");
-    for (const pin of behind) {
+  for (const [status, heading] of [["behind", "behind upstream"], ["ahead", "ahead of upstream"]]) {
+    const mismatches = result.pins.filter((pin) => pin.status === status);
+    if (!mismatches.length) continue;
+    lines.push("## Pinned versions " + heading, "", "| Package | Tracks | Pinned | Upstream | Files |", "|---|---|---|---|---|");
+    for (const pin of mismatches) {
       lines.push(`| \`${pin.name}\` | ${pin.registry} \`${pin.tag}\` | ${pin.pinned} | ${pin.upstream} | ${pin.files.map((file) => `\`${file}\``).join(", ")} |`);
     }
     lines.push("");
@@ -346,7 +352,7 @@ export function formatReport(result, date = new Date().toISOString().slice(0, 10
     lines.push("## Could not verify", "", "Not counted as drift.", "", ...unverified.map((entry) => `- ${entry}`), "");
   }
 
-  const current = result.pins.filter((pin) => pin.status === "current" || pin.status === "ahead").length;
+  const current = result.pins.filter((pin) => pin.status === "current").length;
   const ok = result.links.filter((link) => link.status === "ok").length;
   const skipped = result.links.filter((link) => link.status === "skipped").length;
   const checked = result.links.length - skipped;
@@ -393,7 +399,10 @@ async function main() {
   const report = formatReport(result);
   if (options.report) await writeFile(options.report, report);
   process.stdout.write(options.json ? `${JSON.stringify(result, null, 2)}\n` : report);
-  return result.drift && options.strict ? 1 : 0;
+  if (!options.strict) return 0;
+  if (result.drift) return 1;
+  const unverified = item => item.status === "unverified";
+  return result.pins.some(unverified) || result.links.some(unverified) ? 3 : 0;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

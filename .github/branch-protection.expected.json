@@ -6,6 +6,7 @@
       "Analyze (actions)",
       "Analyze (javascript-typescript)",
       "assert protection matches .github/branch-protection.expected.json",
+      "assert repo-settings matches .github/repo-settings.expected.json",
       "bin/ matches tag for current package.json version",
       "dependency-review",
       "gitleaks",
@@ -16,8 +17,12 @@
       "scan (discord-harvest, 24)",
       "scan (eleventy-nunjucks, 22)",
       "scan (eleventy-nunjucks, 24)",
+      "scan (init-rulebook, 22)",
+      "scan (init-rulebook, 24)",
       "scan (localhost-screenshots, 22)",
       "scan (localhost-screenshots, 24)",
+      "scan (skill-architect, 22)",
+      "scan (skill-architect, 24)",
       "validate (22)",
       "validate (24)"
     ]
