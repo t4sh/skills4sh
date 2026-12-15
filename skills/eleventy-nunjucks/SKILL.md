@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows; Eleventy v3 supports Node >=18, but a supported LTS (Node 22, 24, or 26) is recommended
 metadata:
   author: t4sh
-  version: "1.1.0"
+  version: "1.2.0"
   tags: 11ty, eleventy, eleventy-v3, build-awesome, build-awesome-v4, nunjucks, static-site, ssg, jamstack, tailwind, markdown-it, autoescape, xss-prevention, csp, design-tokens
 ---
 
@@ -13,7 +13,7 @@ metadata:
 
 Operational defaults for **Eleventy v3** and **Nunjucks** static sites — directory layout, configuration surface, filter inventory, autoescape rules, stability and security checks.
 
-> **Version boundary (rechecked November 21, 2026 via npm dist-tags and release notes):** Eleventy `3.1.8` (released 2026-11-03) is the stable production baseline and depends on Mozilla `nunjucks@^3.2.4`. If `npm view @11ty/eleventy dist-tags.latest` is newer than `3.1.8`, read the intervening release notes before relying on version-specific claims. Build Awesome `4.0.0-alpha.12` is a prerelease available through `@11ty/eleventy@canary` or `@awesome.me/buildawesome@alpha`. Keep stable guidance as the default and load [`references/build-awesome-v4.md`](references/build-awesome-v4.md) before any v4 install or migration.
+> **Version boundary (rechecked December 15, 2026 via npm dist-tags and release notes):** Eleventy `3.1.8` (released 2026-11-03) is the stable production baseline and depends on Mozilla `nunjucks@^3.2.4`. If `npm view @11ty/eleventy dist-tags.latest` is newer than `3.1.8`, read the intervening release notes before relying on version-specific claims. Build Awesome `4.0.0-alpha.13` is a prerelease available through `@11ty/eleventy@canary` or `@awesome.me/buildawesome@alpha`. Keep stable guidance as the default and load [`references/build-awesome-v4.md`](references/build-awesome-v4.md) before any v4 install or migration.
 
 ---
 
@@ -24,7 +24,7 @@ Operational defaults for **Eleventy v3** and **Nunjucks** static sites — direc
    - **v4:** the project uses a v4 canary, the Build Awesome package, or config that explicitly enables the generic `.data.*` / `.server.*` suffixes. Load `build-awesome-v4.md` and enforce its version-drift stop condition. Those filenames alone are not proof of v4: confirm package identity and resolved version first.
    - **Standalone Nunjucks (no Eleventy package):** use `nunjucks-syntax.md` and the autoescape rules. Eleventy features (`layout:`, the data cascade, shortcodes, `setAsync`) do not exist there; the project's own render or test command replaces gate item 1.
    - **Eleventy below v3:** report the version and stop before applying v3 config, ESM, or plugin guidance; Nunjucks syntax still applies, and upgrading needs the user's go-ahead.
-   - **Liquid templates** (`.liquid`, or `.md` / `.html` on the default `liquid` preprocessor): Nunjucks syntax and autoescape rules do not apply; Liquid output is not escaped. Keep the engine unless asked to switch.
+   - **Liquid templates** (`.liquid`, or `.md` / `.html` on the default `liquid` preprocessor): Nunjucks syntax and autoescape rules do not apply; check every matching file, including Markdown and HTML when their template engine is unset. Liquid writes values raw by default. Use `{{ author.bio | escape }}` for untrusted text in HTML. Keep the engine unless asked to switch.
 3. **Open the task-specific reference** from the core table below; load only the rows the task matches. For a new project, follow `conventions.md` § Setup. Done when the section governing the change is identified.
 
 For upstream drift, prefer [11ty.dev](https://www.11ty.dev/docs/), [`11ty/buildawesome`](https://github.com/11ty/buildawesome), and the active package metadata; treat dated claims as revalidation markers.

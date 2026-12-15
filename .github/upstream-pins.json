@@ -16,7 +16,7 @@
       "name": "@awesome.me/buildawesome",
       "registry": "npm",
       "tag": "alpha",
-      "pinned": "4.0.0-alpha.12",
+      "pinned": "4.0.0-alpha.13",
       "files": [
         "skills/eleventy-nunjucks/SKILL.md",
         "skills/eleventy-nunjucks/references/build-awesome-v4.md",
@@ -26,7 +26,7 @@
     {
       "name": "playwright",
       "registry": "npm",
-      "pinned": "1.65.1",
+      "pinned": "1.66.0",
       "files": [
         "skills/localhost-screenshots/SKILL.md",
         "skills/localhost-screenshots/references/playwright-patterns.md",
@@ -60,7 +60,7 @@
     {
       "name": "portless",
       "registry": "npm",
-      "pinned": "0.18.1",
+      "pinned": "0.19.0",
       "files": [
         "skills/localhost-screenshots/references/portless.md"
       ]
@@ -68,7 +68,7 @@
     {
       "name": "@openai/codex",
       "registry": "npm",
-      "pinned": "0.171.0",
+      "pinned": "0.177.4",
       "files": [
         "skills/skill-architect/references/vendor-adapters.md"
       ]

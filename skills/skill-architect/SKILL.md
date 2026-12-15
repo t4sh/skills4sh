@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows; optional helper scripts require Python >=3.10; validation and inspection require PyYAML 6.0.3 on Python 3.10-3.14
 metadata:
   author: t4sh
-  version: "2.0.1"
+  version: "2.0.2"
   tags: skill-authoring, skill-creator, skill-review, skill-rubric, agent-skills, multi-agent, anthropic, openai, grok, openclaw
 ---
 
@@ -15,6 +15,7 @@ Architect portable, high-quality agent skills from a vendor-neutral perspective.
 
 ## Non-negotiables
 
+- For a PR audit section, read the project instructions and [review packet template](references/eval-methodology.md#review-packet-template) before drafting. Use the required heading, attestations and evidence columns. Cite the changed file and line, and separate observed results from checks the author merely says they ran.
 - Do not make a vendor-specific skill the portable rubric verbatim.
 - Do not reinstall upstream `skill-creator` over an existing skill without checking provenance and collision risk.
 - Do not ship loose summary-only descriptions; the description must include a concise capability clause and concrete trigger/use conditions.

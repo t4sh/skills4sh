@@ -4,19 +4,19 @@ Use this reference only when a project explicitly opts into Eleventy/Build Aweso
 
 ## Version gate
 
-This guidance was verified on **November 21, 2026** (npm dist-tags, release notes, and the tagged source, checked 2026-11-21) against:
+Package versions and migration notes checked December 15, 2026 against the registries, release notes and installed packages.
 
 | Track | Verified version | Status |
 |---|---|---|
 | Eleventy | `3.1.8` (released 2026-11-03) | Stable production baseline; depends on Mozilla `nunjucks@^3.2.4`. Only `3.1.7` (2026-10-15) aliased `nunjucks` to `@11ty/nunjucks@3.3.0`; 3.1.8 reverted the alias because it caused regressions for projects that modify the Nunjucks engine through `setLibrary` |
-| Build Awesome / Eleventy | `4.0.0-alpha.12` (released 2026-11-19) | Prerelease |
-| Build Awesome Nunjucks fork | `@11ty/nunjucks@^4.0.0-alpha.4` (`4.0.0-alpha.4` is the newest alpha on 2026-11-21) | Prerelease and behavior-changing |
+| Build Awesome / Eleventy | `4.0.0-alpha.13` (released 2026-12-11) | Prerelease |
+| Build Awesome Nunjucks fork | `@11ty/nunjucks@^4.0.0-alpha.5` (`4.0.0-alpha.5` is the newest alpha on 2026-12-15) | Prerelease and behavior-changing |
 
 Before changing dependencies:
 
 1. Inspect `package.json`, its lockfile, the Node engine, the active config filename, and current Eleventy/Build Awesome package versions.
 2. Check the current [Build Awesome releases](https://github.com/11ty/buildawesome/releases) and package dist-tags.
-3. **STOP if the current canary/alpha is newer than `4.0.0-alpha.12`.** Read every intervening release note and update the migration plan before editing. Do not generalize alpha behavior into stable guidance.
+3. **STOP if the current canary/alpha is newer than `4.0.0-alpha.13`.** Read every intervening release note and update the migration plan before editing. Do not generalize alpha behavior into stable guidance.
    **Stable drift recheck:** if `npm view @11ty/eleventy dist-tags.latest` is newer than `3.1.8`, read those stable release notes before comparing v3 and v4 behavior; the v3 column below describes `3.1.8`.
 4. Pin the selected prerelease exactly. Adapt the official install command to the repository’s existing package manager; do not introduce a second lockfile.
 
@@ -27,7 +27,7 @@ The official alpha packages are:
 @awesome.me/buildawesome@alpha
 ```
 
-Existing Eleventy commands remain compatible. When adopting the renamed package, run the locally installed `buildawesome` bin (for example `npx --no-install buildawesome` or a `package.json` script). Never run an untagged `npx @awesome.me/buildawesome` or `npm install @awesome.me/buildawesome`, even though the v4 documentation prints those commands: the `latest` dist-tag is the `0.0.3` placeholder, not v4 (checked 2026-11-21). For a one-off run, pin the exact version: `npx @awesome.me/buildawesome@4.0.0-alpha.12`. Installing both packages is supported but usually unnecessary.
+Existing Eleventy commands remain compatible. When adopting the renamed package, run the locally installed `buildawesome` bin (for example `npx --no-install buildawesome` or a `package.json` script). Never run an untagged `npx @awesome.me/buildawesome` or `npm install @awesome.me/buildawesome`, even though the v4 documentation prints those commands: the `latest` dist-tag is the `0.0.3` placeholder, not v4 (checked 2026-12-15). For a one-off run, pin the exact version: `npx @awesome.me/buildawesome@4.0.0-alpha.13`. Installing both packages is supported but usually unnecessary.
 
 ## Migration delta
 
@@ -35,7 +35,7 @@ Existing Eleventy commands remain compatible. When adopting the renamed package,
 |---|---|---|
 | Node.js | Package engine floor `>=18`; use a supported LTS operationally | Requires Node `22.15+` |
 | Package/repository | Package remains `@11ty/eleventy`; canonical repository is now `11ty/buildawesome` | `@awesome.me/buildawesome` is the renamed package alternative |
-| Config filename | `.eleventy.js`, then `eleventy.config.js`, `.mjs`, `.cjs` | Checks `buildawesome.config.js`, `.mjs`, `.cjs` first (since alpha.8), then `.eleventy.js`, then `eleventy.config.js`, `.mjs`, `.cjs`; `.ts`, `.mts`, `.cts` variants of both names are eligible when the runtime supports TypeScript. The first existing file wins, so an `eleventy.config.js` left beside a `buildawesome.config.js` is not loaded |
+| Config filename | `.eleventy.js`, then `eleventy.config.js`, `.mjs`, `.cjs` | Checks `buildawesome.config.js`, `.mjs`, `.cjs` first (since alpha.8), then `.eleventy.js`, then `eleventy.config.js`, `.mjs`, `.cjs`; `.ts`, `.mts`, `.cts` variants of both names are eligible when the runtime supports TypeScript. With automatic discovery the first existing file wins, so an `eleventy.config.js` left beside a `buildawesome.config.js` is not loaded |
 | Directory/template data suffix | `.11tydata.js` | Also recognizes `.data.js`; audit collisions before upgrading |
 | JavaScript template suffix | `.11ty.js` | Also recognizes `.server.js`; audit collisions before upgrading |
 | TypeScript | Project-specific transpilation or experimental canary support | Zero-config TypeScript remains prerelease behavior; config API types are published |
@@ -56,6 +56,11 @@ Existing Eleventy commands remain compatible. When adopting the renamed package,
 | Global data (alpha.12) | — | Frozen by default; `setFreezeGlobalData(false)` opts out |
 
 Do not document `page.inputPathDir` or `page.dir`: those canary-only values were introduced and then removed before alpha.8.
+
+## Alpha.13 upgrade review
+
+- Check the build command before assuming a single config. [Alpha.13](https://github.com/11ty/buildawesome/releases/tag/v4.0.0-alpha.13) merges repeated `--config` files in argument order. Check uses of `configureFeatures({ collections: false })` before reading collections. Run the local CLI with `--version` and expect the package name before the version.
+- Check imports and browser bundles against [Nunjucks alpha.5](https://github.com/11ty/nunjucks/releases/tag/v4.0.0-alpha.5), now ESM. Keep its new `include … with` syntax out of stable v3 templates. Render representative includes and verify their output before migrating.
 
 ## Alpha.11 and alpha.12 upgrade review
 
@@ -111,7 +116,7 @@ A v4 migration is complete only when:
 - Generic suffix collisions were audited and resolved.
 - Nunjucks async fixtures, data-cascade fixtures, watch-mode layout invalidation, and the production build pass.
 - Event listeners and Bundle Plugin usage were reviewed against their v4 behavior.
-- The alpha.11 and alpha.12 upgrade review above reached its done-condition.
+- The applicable alpha.11 through alpha.13 checks above passed.
 - The installed alpha still matches the version reviewed here; otherwise the version gate is repeated.
 
 ## Primary sources

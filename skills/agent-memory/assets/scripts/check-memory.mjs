@@ -10,8 +10,8 @@
 // Exit codes: 0 = no errors (review items may be listed), 1 = errors found,
 // 2 = usage error.
 
-import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
 
 const MEMORY_DIR = ".agent-memory";
@@ -34,7 +34,7 @@ const COMPARED_FIELDS = ["type", "title", "status"];
 const SINGLE_VALUE_FIELDS = ["id", "type", "title", "status", "source", "created", "updated", "expires", "supersedes"];
 const DATE_FIELDS = ["created", "updated", "expires"];
 
-const HELP = `Usage: node check-memory.mjs [path] [--json] [--today YYYY-MM-DD]
+const HELP = `Usage: node check-memory.mjs [path] [--json] [--today YYYY-MM-DD] [--evidence-links]
 
 Read-only check of an agent-memory directory. It changes nothing.
 
@@ -46,6 +46,8 @@ Options:
   --json               Print one JSON object instead of text.
   --today YYYY-MM-DD   Date used to decide whether "expires" has passed.
                        Default: today's local date.
+  --evidence-links     Check repo-relative links in active decisions and
+                       conventions. Outside-project links are listed for review.
   -h, --help           Show this help.
 
 Errors (exit 1):
@@ -54,6 +56,9 @@ Errors (exit 1):
   field; id that does not match the path; type that does not match the
   directory; status other than active or archived; index type, title, or
   status that differs from the file; date that is not a valid YYYY-MM-DD.
+
+Errors from --evidence-links (exit 1): broken repo-relative Markdown links in
+active decisions and conventions.
 
 Review items (do not change the exit code):
   "expires" in the past on an active file; a file that another file
@@ -356,7 +361,9 @@ function isValidDate(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
   const [year, month, day] = match.slice(1).map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
+  // Date.UTC maps 0–99 into the twentieth century. Keep the literal year.
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
@@ -458,7 +465,111 @@ function checkFile(file, errors) {
   return scalars;
 }
 
-function checkMemory(memoryDir, today) {
+function markdownWithoutCode(text) {
+  const lines = text.split("\n");
+  const startsWithFrontmatter = lines[0]?.trim() === "---";
+  const endFrontmatter = startsWithFrontmatter ? lines.findIndex((line, i) => i > 0 && line.trim() === "---") : -1;
+  if (startsWithFrontmatter && endFrontmatter < 0) return lines.map(() => "").join("\n");
+  let fence = null;
+  let fenceWidth = 0;
+  const body = lines.map((line, index) => {
+    if (index <= endFrontmatter) return "";
+    if (/^(?: {4}|\t)/.test(line)) return "";
+    const marker = /^\s{0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (marker) {
+      if (fence === null) {
+        fence = marker[0];
+        fenceWidth = marker.length;
+      } else if (marker[0] === fence && marker.length >= fenceWidth && /^\s*$/.test(line.slice(line.indexOf(marker) + marker.length))) {
+        fence = null;
+        fenceWidth = 0;
+      }
+      return "";
+    }
+    if (fence !== null) return "";
+
+    return line;
+  });
+  return body.join("\n").replace(/<!--[\s\S]*?-->/g, (match) => match.replace(/[^\n]/g, " ")).replace(/(?<!\\)(`+)[\s\S]*?\1/g, (match, _ticks, offset, source) => {
+    const isCodeLabel = source[offset - 1] === "[" && source.slice(offset + match.length, offset + match.length + 2) === "](";
+    return isCodeLabel ? `x${"\n".repeat((match.match(/\n/g) ?? []).length)}` : match.replace(/[^\n]/g, " ");
+  });
+}
+
+function unescapeMarkdown(value) {
+  return value.replace(/\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/g, "$1");
+}
+
+function markdownTargets(text) {
+  const targets = [];
+  const source = markdownWithoutCode(text);
+  const patterns = [
+    /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*(?:<([^>\n]+)>|((?:\\.|[^\s])+))/gm,
+    /(?<!!)(?<!\\)\[(?:\\.|[^\]\\\n])+\]\([ \t]*(?:<([^>\n]+)>|((?:\\.|[^()\s]|\([^()\s]*\))+))[ \t]*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')?[ \t]*\)/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      const destination = match[1] ?? match[2];
+      targets.push({ destination: unescapeMarkdown(destination), line: source.slice(0, match.index).split("\n").length });
+    }
+  }
+  return targets.sort((a, b) => a.line - b.line);
+}
+
+function checkEvidenceLinks(projectRoot, file, errors, review) {
+  const content = readFileSync(file.absolute, "utf8");
+  const projectPath = realpathSync(projectRoot);
+  const sourcePath = realpathSync(file.absolute);
+  for (const link of markdownTargets(content)) {
+    const destination = link.destination.trim();
+    if (!destination || destination.startsWith("#") || destination.startsWith("//") || /^[a-z][a-z\d+.-]*:/i.test(destination)) continue;
+    let decoded;
+    try {
+      decoded = decodeURIComponent(destination.split(/[?#]/, 1)[0]);
+    } catch {
+      decoded = destination.split(/[?#]/, 1)[0];
+    }
+    if (!decoded || isAbsolute(decoded)) continue;
+
+    const target = resolve(dirname(sourcePath), decoded);
+    const relativeTarget = relative(projectPath, target);
+    if (relativeTarget === ".." || relativeTarget.startsWith(`..${sep}`) || isAbsolute(relativeTarget)) {
+      review.push({ code: "evidence-link-outside-project", id: file.id, path: file.path, line: link.line, target: destination, message: `outside-project link skipped: ${destination}` });
+      continue;
+    }
+
+    let current = projectPath;
+    let symlinkPath = null;
+    for (const part of relativeTarget.split(sep).filter(Boolean)) {
+      current = join(current, part);
+      try {
+        if (lstatSync(current).isSymbolicLink()) {
+          symlinkPath = relative(projectPath, current).split(sep).join("/");
+          break;
+        }
+      } catch {
+        break;
+      }
+    }
+    if (symlinkPath) {
+      review.push({ code: "evidence-link-symlink", id: file.id, path: file.path, line: link.line, target: destination, message: `Markdown link target traverses a symbolic link and was not checked: ${symlinkPath}` });
+      continue;
+    }
+    try {
+      lstatSync(target);
+    } catch (error) {
+      if (error.code === "ERR_INVALID_ARG_VALUE") {
+        errors.push({ code: "evidence-link-invalid", id: file.id, path: file.path, line: link.line, target: destination, message: `Markdown link target is not a valid filesystem path: ${destination}` });
+      } else if (error.code === "ENOENT" || error.code === "ENOTDIR") {
+        errors.push({ code: "evidence-link-missing", id: file.id, path: file.path, line: link.line, target: destination, message: `Markdown link target does not exist: ${destination}` });
+      } else {
+        throw error;
+      }
+    }
+  }
+}
+
+function checkMemory(memoryDir, today, checkLinks = false) {
   const errors = [];
   const review = [];
   const names = listDir(memoryDir).map((entry) => entry.name);
@@ -466,6 +577,15 @@ function checkMemory(memoryDir, today) {
   const { files, skippedPaths } = collectMemoryFiles(memoryDir, review);
   const parsed = new Map(); // id -> scalar frontmatter fields, or null when unreadable
   for (const file of files) parsed.set(file.id, checkFile(file, errors));
+  if (checkLinks) {
+    const projectRoot = dirname(memoryDir);
+    for (const file of files) {
+      const fields = parsed.get(file.id);
+      if ((file.dir === "decisions" || file.dir === "conventions") && fields?.status === "active") {
+        checkEvidenceLinks(projectRoot, file, errors, review);
+      }
+    }
+  }
 
   // Index
   let entries = null;
@@ -598,11 +718,12 @@ function usageError(message) {
 }
 
 function parseArgs(argv) {
-  const options = { json: false, today: null, path: null, help: false };
+  const options = { json: false, evidenceLinks: false, today: null, path: null, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "-h" || arg === "--help") options.help = true;
     else if (arg === "--json") options.json = true;
+    else if (arg === "--evidence-links") options.evidenceLinks = true;
     else if (arg === "--today" || arg.startsWith("--today=")) {
       const value = arg === "--today" ? argv[i += 1] : arg.slice("--today=".length);
       if (value === undefined || !isValidDate(value)) usageError("--today needs a valid YYYY-MM-DD date");
@@ -664,9 +785,9 @@ function main() {
   const today = options.today ?? localToday();
   let result;
   if (basename(target) === MEMORY_DIR) {
-    result = checkMemory(target, today);
+    result = checkMemory(target, today, options.evidenceLinks);
   } else if (isDirectory(join(target, MEMORY_DIR))) {
-    result = checkMemory(join(target, MEMORY_DIR), today);
+    result = checkMemory(join(target, MEMORY_DIR), today, options.evidenceLinks);
   } else {
     const linked = lstatSync(join(target, MEMORY_DIR), { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
     result = {

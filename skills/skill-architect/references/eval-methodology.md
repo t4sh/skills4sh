@@ -156,7 +156,7 @@ A forward test packet should include:
 Fixture or forward test: prompt and observed result, or skipped reason with remaining risk.
 ```
 
-Tick a box only after the step it names is done, and fill every cell of at least one row. In `skills4sh`, `npm run check:pr-skill-audit` matches the section heading, the three sentences word for word, and the five column headers in this order, and treats an unticked box or an empty row as missing; keep the wording and add any extra column, such as severity, to the right. In another repository, follow its own pull-request template.
+Cite the exact file and line or the command in each evidence row. If a validator ran but its results are unavailable, say so. Check each box only when the stated work is supported. If coverage of all objective rules is unknown, leave the mechanical-check box open and name what is missing. Fill every cell of at least one row. In `skills4sh`, `npm run check:pr-skill-audit` matches the section heading, the three sentences word for word, and the five column headers in this order, and treats an unticked box or an empty row as missing; keep the wording and add any extra column, such as severity, to the right. In another repository, follow its own pull-request template.
 
 Done when the pasted section has all three boxes ticked truthfully and one row per objective rule or judgment claim touched.
 

@@ -331,6 +331,34 @@ test('download_asset archives only an HTTP 200 body (real curl, local HTTPS stub
   });
 });
 
+test('download_staged requires a readable regular list before starting any transfer', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'discord-list-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const list = join(root, 'approved.tsv');
+  for (const shell of shells) {
+    const stage = file => runIn(shell, 'download_asset() { echo transfer; }; download_staged "$1" "$2"', [file, root]);
+    for (const file of [join(root, 'missing.tsv'), root]) {
+      const result = stage(file);
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, '');
+    }
+    writeFileSync(list, 'files\thttps://cdn.discordapp.com/approved.txt\tapproved.txt');
+    if (process.getuid?.() !== 0) {
+      chmodSync(list, 0o000);
+      try {
+        const result = stage(list);
+        assert.equal(result.status, 1);
+        assert.equal(result.stdout, '');
+      } finally {
+        chmodSync(list, 0o600);
+      }
+    }
+    const result = stage(list);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, 'transfer\n');
+  }
+});
+
 test('download_staged reports non-200 assets as failures without leaking signed queries', async (t) => {
   await withLocalHttps(t, async ({ root, env }) => {
     for (const [index, shell] of shells.entries()) {

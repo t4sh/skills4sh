@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows with a host browser tool, or Node.js 22+ and Playwright for the bundled scripts
 metadata:
   author: t4sh
-  version: "4.0.0"
+  version: "4.0.1"
   tags: screenshots, localhost, portless, visual-regression, before-after, responsive, breakpoints, playwright, chrome, host-browser, browser-automation, pixel-diff, accessibility
 ---
 
@@ -65,13 +65,13 @@ Read the active browser tool's schemas before calling it. A capability below is 
 
 1. Confirm the dev server URL and select or create one task tab.
 2. Set the viewport **before navigation** and verify it.
-3. Navigate, read the final URL, and wait for the content that matters.
+3. Check the final local URL and the main document's HTTP status. Expect 2xx unless the request specifies an error page. Discard any unexpected response. If status is unavailable, verify a page-specific signal such as the expected heading or error message and disclose the missing status. Stop if neither check is possible. Wait for the requested content.
 4. Re-read the URL, then capture only the requested size(s). Discard on a non-local URL.
 5. Restore task-created emulation overrides and release task-owned browser resources.
 
 If the host has no resize capability, [host-browser.md](references/host-browser.md) covers the permitted CDP fallback, tab-tool schemas, and in-page debugging payloads. If neither viewport control nor a permitted fallback exists, use the project's existing Playwright when it can satisfy the request; otherwise report the gap. Never relabel an unchanged screenshot as the requested size.
 
-**Done when** each requested size has one image whose viewport and local URL were verified, and task-created overrides are restored.
+**Done when** each requested size has one image whose viewport, local URL and document status or fallback signal were verified, and task-created overrides are restored.
 
 ## Bundled Playwright scripts path
 
@@ -93,7 +93,7 @@ The scripts launch Playwright's own Chromium. Do not point them at a system brow
 Check first with the project's package manager (`npm ls playwright @playwright/test`). If either resolves, use it as is — the scripts load both; never upgrade, downgrade, or duplicate it. Only when neither resolves:
 
 ```bash
-npm install --save-dev playwright@1.65.1   # or the project's package manager
+npm install --save-dev playwright@1.66.0   # or the project's package manager
 npm exec -- playwright install chromium
 ```
 
@@ -120,7 +120,7 @@ node "<skill-dir>/assets/scripts/capture.js" --base-url http://localhost:3000 --
 node "<skill-dir>/assets/scripts/compare.js" --before _screenshots/before --after _screenshots/after --out _screenshots/diff
 ```
 
-Use the same routes and breakpoints for both captures. Keep each set’s `capture.json` beside its images so the comparison can distinguish the current run from older files. If the change is already made, get the baseline as rule 7 directs. `compare.js` exits 0 for a complete match, 1 for a complete comparison with visual differences, and 2 for an incomplete comparison or a setup error. Report any missing, unreadable, failed, or mismatched captures. Defaults, options, and how the default threshold was measured: [visual-regression.md](references/visual-regression.md).
+Use the same routes and breakpoints for both captures. Keep each set’s `capture.json` beside its images so the comparison can distinguish the current run from older files. If the change is already made, get the baseline as rule 7 directs. `compare.js` exits 0 for a complete match, 1 for a complete comparison with visual differences, and 2 for an incomplete comparison or a setup error. Report any missing, unreadable, failed, or mismatched captures. Point to `report.html` for details even on incomplete runs, or say if the report is unavailable. Defaults, options, and how the default threshold was measured: [visual-regression.md](references/visual-regression.md).
 
 **Done when** `report.json` shows `compared` equal to routes × breakpoints and `report.html` exists.
 

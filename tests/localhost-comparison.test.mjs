@@ -414,3 +414,69 @@ test('capture.js and compare.js name a route directory identically', () => {
     assert.equal(routeDirectory(route), directory, route);
   }
 });
+
+test('a directory enumeration error is a setup failure, not a visual difference', t => {
+  const { root, before, after, out } = workspace('compare-enumerate-');
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(before, { recursive: true });
+  mkdirSync(after);
+  const preload = join(root, 'fail.cjs');
+  writeFileSync(preload, `const fs = require('node:fs'), list = fs.readdirSync;
+    fs.readdirSync = (dir, ...args) => {
+      if (dir === ${JSON.stringify(before)}) throw Error('fixture: cannot enumerate');
+      return list(dir, ...args);
+    };`);
+  const result = spawnSync(process.execPath, ['--require', preload, compareScript, '--before', before, '--after', after, '--out', out], { encoding: 'utf8', cwd: fixtureProject });
+  assert.match(result.stderr, /fixture: cannot enumerate/);
+  assert.equal(result.status, 2);
+  assert.equal(existsSync(join(out, 'report.json')), false);
+});
+
+test('the documented CI step accepts only fresh, complete reports with consistent exit codes', t => {
+  const step = reference.split('      - name: Compare\n        run: |\n')[1].split('\n      - name: Upload artifacts')[0].replace(/^          /gm, '');
+  const root = mkdtempSync(join(tmpdir(), 'compare-ci-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const scripts = join(root, 'scripts', 'visual');
+  mkdirSync(scripts, { recursive: true });
+  const out = join(root, '_screenshots', 'diff');
+  const before = join(root, '_screenshots', 'before');
+  const after = join(root, '_screenshots', 'after');
+  for (const dir of [before, after]) {
+    captureManifest(dir);
+    png(join(dir, 'home'), 'desktop-800x600');
+  }
+  const run = () => spawnSync('bash', ['-e', '-c', step], { cwd: root, encoding: 'utf8' });
+  const script = join(scripts, 'compare.js');
+  const stub = (code, data, html = true) => {
+    rmSync(out, { recursive: true, force: true });
+    writeFileSync(script, `const fs = require('node:fs');
+      const dir = '_screenshots/diff/';
+      fs.mkdirSync(dir, { recursive: true });
+      if (${html}) fs.writeFileSync(dir+'report.html', 'report');
+      if (${Boolean(data)}) fs.writeFileSync(dir+'report.json', ${JSON.stringify(JSON.stringify(data) ?? '')});
+      process.exit(${code});`);
+    const result = run();
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.doesNotMatch(result.stdout, /::warning::/);
+  };
+  for (const file of ['compare.js', 'package.json']) copyFileSync(join(scriptsDir, file), join(scripts, file));
+  symlinkSync(join(fixtureProject, 'node_modules'), join(root, 'node_modules'), 'dir');
+  const match = run();
+  assert.equal(match.status, 0, match.stderr);
+  assert.doesNotMatch(match.stdout, /::warning::/);
+  rmSync(out, { recursive: true });
+  png(join(after, 'home'), 'desktop-800x600', { fill: BLACK });
+  const diff = run();
+  assert.equal(diff.status, 0, diff.stderr);
+  assert.match(diff.stdout, /::warning::/);
+  const report = JSON.parse(readFileSync(join(out, 'report.json')));
+  writeFileSync(script, 'process.exit(1)');
+  assert.notEqual(run().status, 0, 'stale report accepted');
+  stub(1);
+  stub(1, report, false);
+  stub(0, report);
+  stub(2, report);
+  stub(1, { ...report, totals: { ...report.totals, missing: 1 } });
+  stub(0, { ...report, results: [], totals: { ...report.totals, pairs: 0, compared: 0, different: 0 } });
+  stub(1, { ...report, totals: { ...report.totals, compared: 0 } });
+});

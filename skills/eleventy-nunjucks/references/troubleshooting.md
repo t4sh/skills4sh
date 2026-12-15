@@ -414,7 +414,7 @@ const md = markdownIt({ html: false, linkify: true, typographer: true });
 
 **Cause:** Delivered via `<meta>` instead of HTTP header. Per CSP3, `frame-ancestors` from a meta tag is silently ignored.
 
-**Fix:** Move to nginx:
+**Fix:** Set `frame-ancestors` in the enforced `Content-Security-Policy` response header on the existing host, CDN or web server. Preserve other directives and verify the final document response. If the site uses nginx and disallows all framing, for example:
 
 ```nginx
 add_header Content-Security-Policy "frame-ancestors 'none'" always;

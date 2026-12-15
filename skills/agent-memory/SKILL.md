@@ -1,11 +1,11 @@
 ---
 name: agent-memory
-description: "Persist and recall project decisions in reviewable `.agent-memory/` markdown. Use when asked to \"remember a project decision\", \"save session learnings\", \"initialize .agent-memory\", \"manage project memory\", \"migrate memory\", \"build memory from docs\", \"sync memory\", \"run memory maintenance\", or \"check memory status\"; when asked \"what did we decide about X\" or \"why did we choose X\" in a repository that has `.agent-memory/`; when changing or reviewing `.agent-memory/` files or their `AGENTS.md` loading instruction; when sharing that memory with, or onboarding, another developer or agent; or when an agent \"forgets between sessions\". Not for unrelated work in a repository that merely contains `.agent-memory/`, general onboarding or machine setup, writing ADRs, vendor auto-memory consolidation, personal agent rulebooks, memory leaks, RAM usage, or human memory."
+description: "Persist and recall project decisions in reviewable `.agent-memory/` markdown. Use when asked to \"remember a project decision\", \"save session learnings\", \"initialize .agent-memory\", \"manage project memory\", \"migrate memory\", \"build memory from docs\", \"sync memory\", \"run memory maintenance\", or \"check memory status\"; when asked \"what did we decide about X\" or \"why did we choose X\" in a repository that has `.agent-memory/`; when changing or reviewing `.agent-memory/` files or their `AGENTS.md` loading instruction; when sharing project memory, onboarding a developer, or handing unfinished work to another agent; or when an agent \"forgets between sessions\". Not for unrelated work in a repository that merely contains `.agent-memory/`, general onboarding or machine setup, writing ADRs, vendor auto-memory consolidation, personal agent rulebooks, memory leaks, RAM usage, or human memory."
 license: MIT
 compatibility: macOS, Linux, or Windows; optional checker needs Node.js 22+
 metadata:
   author: t4sh
-  version: "3.0.0"
+  version: "3.1.0"
   tags: memory, context, cross-interface, agent, persistence, grok, openclaw
 ---
 
@@ -35,12 +35,20 @@ Manage persistent project memory as reviewable markdown in the repository. Any f
 | **save**     | Save       | Capture learnings from the current session into memory |
 | **maintain** | Maintain   | Compact, trim stale, fix index, clean old session logs |
 | **sync**     | Sync       | Reconcile memory files already in the checkout + save current session |
-| **status**   | Status     | Read-only health check — file counts, staleness, sync |
-| **recall**   | Recall     | Read-only — answer what was decided and why, citing files |
+| **status**   | Status     | Read-only health check — inventory, staleness, index parity and local evidence links |
+| **recall**   | Recall     | Read-only — explain a decision or hand unfinished work to another session |
 
 Infer the operation from a clear request; a literal command keyword is not required. For example, “remember why we chose SQLite” routes to Save, and “reconcile these memory files and capture our decision” routes to Sync. Ask one focused question only when the intended operation or a required input remains ambiguous. Preserve read-only requests: recall, onboarding, or reviewing existing memory does not authorize rebuilding or saving it.
 
 For Recall or a developer handoff, read the index and relevant entries, answer or summarize the current decisions and open questions with file citations, say when no entry covers the question, and write nothing. Preserve proposals as proposals. A newer timestamp alone does not resolve conflicting decisions; inspect their evidence and review status, then ask when the accepted direction is unknown. Record `supersedes` only when replacement is established.
+
+When asked to hand unfinished work to another session, use Recall. Give the recipient a short, paste-ready brief in the reply:
+
+- Identify the task, its authorized scope, and the exact checkout and branch when available. Identify relevant uncommitted files so the recipient can find the work.
+- State what changed and the last check actually observed, with its command, outcome, and any failure that still matters. Cite the file or current-session evidence. Label a user-reported result as such.
+- State what remains open and one concrete next action with its success condition. Carry forward any approval still needed.
+
+Use the current conversation, relevant project memory and read-only checkout inspection. If memory or check evidence is missing, identify the gap and use what is available. Keep prior client transcripts and unrelated projects out of scope. Save a handoff only on an explicit save request.
 
 For cross-repository work, use accessible references to the owning project's decisions with a revision when relevant. Summarize only the context needed locally; identify unavailable sources rather than inventing their contents. A request concerning one repository does not authorize edits to another.
 
@@ -56,7 +64,7 @@ Use these prompts to choose the operation, then proceed without collecting unnec
 4. Which project docs can seed memory without copying them verbatim?
 5. Is the memory local/private, or intended to be shared through git?
 
-**No `.agent-memory/`:** never scaffold silently. Report its absence and suggest `init`; Save and Sync confirm Init with one question before writing, unless the request asks for setup.
+**No `.agent-memory/`:** never scaffold silently. For an unfinished-work handoff, continue from the checkout and conversation. Otherwise report its absence and suggest `init`; Save and Sync confirm Init with one question before writing, unless the request asks for setup.
 
 ---
 
@@ -152,7 +160,7 @@ To archive, set `status: archived` in the file and its index entry; keep the fil
 
 ## Operation: Status
 
-Read-only: count files by type, check index ↔ filesystem sync (checker or manual), report stale/expired entries; suggest `maintain` on issues.
+Read-only: count files by type, check index ↔ filesystem sync (checker or manual), report stale/expired entries; suggest `maintain` on index or staleness issues. Check local Markdown evidence links in active decisions and conventions by passing `--evidence-links` to the [checker](references/checker.md), or follow its manual procedure. Report each missing target beside the source file and line. Leave corrections to the owner.
 
 ---
 
