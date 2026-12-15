@@ -21,7 +21,7 @@ integrity:
     references/troubleshooting.md: c015e0e8b28b8dc0e7464c97006ca01821dc9ae7938572569369bbeed000f8e4
     SKILL.md: 2a82cb090217b6dbdece21ec5c0416681813adbc758662f5758245e8022b8029
     agents/openai.yaml: cd70fe1c567806f7c1c3786b2c0c435ae2a473c7225e48edd92310c513fcf4fc
-    assets/scripts/check-memory.mjs: 9370fe4e5b71340c14c3a28b375ef01cc743543af56fa570a3deb9ddaf8ef9c9
+    assets/scripts/check-memory.mjs: 868893b8e00aed77f28bfa8b921c6c918a8abbf7a0e6ec33ecbd823c3d727782
     references/checker.md: 3b2d57ae1f04b44d6d25ceb7c19dba451672762950ebdf0705ca78174ee1f61b
 permissions:
   alwaysAllow: []

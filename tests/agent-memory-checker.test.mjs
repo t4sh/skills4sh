@@ -262,6 +262,21 @@ test('reports decoded filesystem-invalid destinations and keeps reference-defini
   });
 });
 
+test('an unfinished link with repeated escapes does not stall checking the next link', () => {
+  const files = cleanProject({
+    '.agent-memory/decisions/storage.md': memoryFile('decisions/storage')
+      + '\n[unfinished](../../docs/' + '\\!'.repeat(64) + '\n[next](../../docs/missing\\!.md)\n',
+  });
+  withProject(files, root => {
+    const result = spawnSync(process.execPath, [SCRIPT, root, '--json', '--evidence-links'], {
+      encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1);
+    assert.deepEqual(JSON.parse(result.stdout).errors.map(error => error.target), ['../../docs/missing!.md']);
+  });
+});
+
 test('accepts apostrophes inside a double-quoted inline-link title', () => {
   const files = cleanProject({
     '.agent-memory/decisions/storage.md': memoryFile('decisions/storage') + `\n[missing](../../docs/missing-title.md "it's a title")\n`,

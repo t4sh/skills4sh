@@ -504,8 +504,9 @@ function markdownTargets(text) {
   const targets = [];
   const source = markdownWithoutCode(text);
   const patterns = [
-    /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*(?:<([^>\n]+)>|((?:\\.|[^\s])+))/gm,
-    /(?<!!)(?<!\\)\[(?:\\.|[^\]\\\n])+\]\([ \t]*(?:<([^>\n]+)>|((?:\\.|[^()\s]|\([^()\s]*\))+))[ \t]*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')?[ \t]*\)/g,
+    // Only the escape alternative can consume a backslash.
+    /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*(?:<([^>\n]+)>|((?:\\.|[^\\\s])+))/gm,
+    /(?<!!)(?<!\\)\[(?:\\.|[^\]\\\n])+\]\([ \t]*(?:<([^>\n]+)>|((?:\\.|[^()\\\s]|\([^()\s]*\))+))(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))?[ \t]*\)/g,
   ];
   for (const pattern of patterns) {
     for (const match of source.matchAll(pattern)) {
