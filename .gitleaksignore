@@ -1,1 +1,3 @@
 bd5b7337c8aac40d135fdd2bf4efdb3aaca897dc:.security/eleventy-nunjucks.yaml:generic-api-key:24
+# The original regression-test fixture used a literal synthetic value; the test now generates it.
+a2b6bde51486b2ac16e37ca57a23030e22c90e41:tests/eleventy-snippets.test.mjs:generic-api-key:477

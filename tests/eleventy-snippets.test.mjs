@@ -474,7 +474,7 @@ test('Tailwind dark selector recipe compiles to class-driven utilities', async (
 test('credential audit snippets report locations without printing credential values', t => {
   const text = doc('references/security-checklist.md');
   const root = fixture(t);
-  const credential = 'SYNTHETICSECRET123456789';
+  const credential = 'x'.repeat(24);
   file(root, 'src/_data/env.js', `export default process.env.API_KEY || '${credential}';\n`);
   file(root, 'out/index.html', `<script>const api_key = '${credential}';</script>\n`);
   file(root, '.github/workflows/example.yml', `env:\n  API_KEY: "${credential}"\n`);
