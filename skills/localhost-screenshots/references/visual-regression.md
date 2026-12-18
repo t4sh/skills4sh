@@ -128,9 +128,9 @@ The two captures differ in port. Keep routes, breakpoints, viewport sizes, and s
 
 ## GitHub Actions Visual Regression Workflow
 
-Save as `.github/workflows/visual-regression.yml`. Do not write Playwright `storageState` files under `_screenshots/`; they contain plaintext cookies/localStorage and must not be uploaded as artifacts.
+This is a reviewable example for repositories where maintainers explicitly choose visual CI. The maintainer reviews and applies the workflow in `.github/workflows/visual-regression.yml`. Run PR code on an isolated hosted runner with read-only repository permissions and synthetic fixture data. Do not inject repository secrets or browser authentication state. The report is summarized in the job log. Screenshot artifacts are opt-in through the repository variable `VISUAL_REPORT_UPLOAD`; configure it only for a repository whose captures are approved for sharing with everyone who can access its Actions artifacts.
 
-Copy the skill's whole `assets/scripts/` folder into the repository as `scripts/visual/` (the scripts require `local-guard.js` from their own folder), and add `playwright`, `pixelmatch`, and `pngjs` at the pinned versions to the project's dev dependencies. Both branches need them: on the pull request that introduces the setup the baseline steps have nothing to run, so merge the setup first. Start with a clean workspace. The compare step refuses an existing diff directory and checks both reports against the capture counts. It warns on visual differences (exit 1) and fails the job on incomplete comparisons or setup errors (exit 2). Action majors and the Node.js line were checked on 2026-11-21: `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7, `actions/github-script` v9, and Node.js 24 (LTS; Node.js 20 reached end of life on 2026-04-30, the 1.65 Playwright matrix listed 22, 24, or 26). Pin each action to a commit SHA where the repository's policy requires it.
+Copy the skill's whole `assets/scripts/` folder into the repository as `scripts/visual/` (the scripts require `local-guard.js` from their own folder), and add `playwright`, `pixelmatch`, and `pngjs` at the pinned versions to the project's dev dependencies. Both branches need them: on the pull request that introduces the setup the baseline steps have nothing to run, so merge the setup first. Start with a clean workspace. The compare step refuses an existing diff directory and checks both reports against the capture counts. It warns on visual differences (exit 1) and fails the job on incomplete comparisons or setup errors (exit 2). The example pins checkout, setup-node and upload-artifact to immutable action commits. It uses Node.js 24 (LTS). Keep the pins and the lockfiles reviewed when upgrading.
 
 ```yaml
 name: Visual Regression
@@ -140,26 +140,26 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   visual-regression:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
       # ── Baseline: capture screenshots from the base branch ──
       - name: Checkout base branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
 
       - run: npm ci
 
       - name: Install Playwright browsers (base lockfile)
-        run: npm exec -- playwright install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Start dev server (base)
         run: npm run dev &
@@ -167,7 +167,13 @@ jobs:
           PORT: 3000
 
       - name: Wait for server (base)
-        run: npx wait-on http://localhost:3000 --timeout 30000
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --disable --fail --silent --output /dev/null --max-time 1 http://localhost:3000/; then exit 0; fi
+            sleep 1
+          done
+          echo "Local visual test server did not become ready" >&2
+          exit 1
 
       - name: Capture baseline screenshots
         run: node scripts/visual/capture.js --base-url http://localhost:3000 --out _screenshots/before
@@ -177,14 +183,15 @@ jobs:
 
       # ── Current: capture screenshots from the PR branch ──
       - name: Checkout PR branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           clean: false
+          persist-credentials: false
 
       - run: npm ci
 
       - name: Install Playwright browsers (PR lockfile)
-        run: npm exec -- playwright install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Start dev server (PR)
         run: npm run dev &
@@ -192,7 +199,13 @@ jobs:
           PORT: 3000
 
       - name: Wait for server (PR)
-        run: npx wait-on http://localhost:3000 --timeout 30000
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --disable --fail --silent --output /dev/null --max-time 1 http://localhost:3000/; then exit 0; fi
+            sleep 1
+          done
+          echo "Local visual test server did not become ready" >&2
+          exit 1
 
       - name: Capture current screenshots
         run: node scripts/visual/capture.js --base-url http://localhost:3000 --out _screenshots/after
@@ -223,43 +236,23 @@ jobs:
           }
           assert.equal(t.same + t.different + t.sizeChanged, t.pairs);
           assert.equal(Number(process.argv[2]), t.same === t.pairs ? 0 : 1);
+          console.log(`Visual comparison: ${t.same} same, ${t.different + t.sizeChanged} different, ${t.compared} compared.`);
           JS
           if [ "$code" -eq 1 ]; then
-            echo "::warning::Visual differences found. See the visual-regression-report artifact."
+            echo "::warning::Visual differences found."
           fi
 
       - name: Upload artifacts
-        if: always()
-        uses: actions/upload-artifact@v7
+        if: success() && vars.VISUAL_REPORT_UPLOAD == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: visual-regression-report
-          path: _screenshots/
-          retention-days: 14
+          path: |
+            _screenshots/before/**/*.png
+            _screenshots/after/**/*.png
+            _screenshots/diff/**/*.png
+            _screenshots/diff/report.json
+            _screenshots/diff/report.html
+          retention-days: 7
 
-      - name: Comment on PR
-        if: success()
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require('fs');
-            const reportPath = '_screenshots/diff/report.json';
-            if (!fs.existsSync(reportPath)) {
-              core.warning('Visual regression report was not generated; skipping PR comment.');
-              return;
-            }
-            const report = JSON.parse(fs.readFileSync(reportPath, 'utf-8'));
-            const t = report.totals;
-            const body = `### Visual Regression Results\n\n` +
-              `**${t.same}** same · **${t.different + t.sizeChanged}** different · **${t.missing}** missing · ${t.compared} of ${t.pairs} compared\n\n` +
-              `| Capture | Status | Changed |\n|---|---|---|\n` +
-              report.results.map(r =>
-                `| ${r.name} | ${r.status} | ${r.diffPercent ?? '–'}${r.diffPercent === undefined ? '' : '%'} |`
-              ).join('\n') +
-              `\n\nDownload the full report from the workflow artifacts.`;
-            github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body,
-            });
 ```

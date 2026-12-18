@@ -1,7 +1,7 @@
 {
   "name": "skills4sh",
   "description": "Portable agent skills for any Agent Skills-compatible runtime",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "author": {
     "name": "t4sh"
   },
@@ -26,7 +26,7 @@
     {
       "name": "init-rulebook",
       "path": "skills/init-rulebook",
-      "description": "Set up, load, tune, link, and update a personal agent rulebook from any chosen folder"
+      "description": "Set up and load a personal agent rulebook, with local review of links, pointers and updates"
     },
     {
       "name": "localhost-screenshots",

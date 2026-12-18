@@ -138,21 +138,13 @@ Do not copy Azure service assumptions into generic skills. Use Azure patterns fo
 
 Grok reads `AGENTS.md` and skills from `.grok/skills/` (project) and `~/.grok/skills/` (user). It may also scan `~/.agents/skills/`. Keep the portable workflow in `SKILL.md`; do not put Grok-only trigger language in descriptions.
 
-To check a Grok install, substitute the repository and skill name.
-
-```bash
-npx skills@latest add '<repo>' --skill '<name>' -g -a grok
-```
+Check Grok discovery by inspecting the appropriate existing skill directory and reporting whether its entrypoint is readable. If installation is needed, the user manages it through their chosen trusted installer.
 
 ## OpenClaw
 
 OpenClaw loads Agent Skills from workspace `skills/` first, then project `.agents/skills/`, `~/.agents/skills/`, and `~/.openclaw/skills/`. Use `{baseDir}` only in OpenClaw-specific helper notes. The portable workflow remains `SKILL.md` plus linked references.
 
-To check an OpenClaw install, substitute the repository and skill name.
-
-```bash
-npx skills@latest add '<repo>' --skill '<name>' -g -a openclaw
-```
+Check OpenClaw discovery by inspecting the appropriate existing skill directory and reporting whether its entrypoint is readable. If installation is needed, the user manages it through their chosen trusted installer.
 
 ## Adapter review questions
 

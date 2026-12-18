@@ -38,6 +38,10 @@ Only allow exact Discord CDN domains for the initial request, block private/inte
 ```bash
 validate_url() {
   local url="$1"
+  if [[ "$url" =~ [[:cntrl:]] ]]; then
+    echo "SKIP: control character in URL blocked" >&2
+    return 1
+  fi
   # Must be HTTPS
   if [[ ! "$url" =~ ^https:// ]]; then
     echo "SKIP: non-HTTPS URL blocked" >&2
@@ -83,7 +87,7 @@ redact_cdn_url() {
 }
 ```
 
-- Use the **full URL (with tokens)** only in the `curl` download command
+- Keep the **full URL (with tokens)** only in the private local staging pipeline and pass it to the approved download helper from that pipeline
 - Use the **redacted URL (without query params)** in `manifest.json`, `links.md`, and all agent output
 - Tokens expire quickly — persisting them is both a security risk and useless
 
@@ -182,12 +186,18 @@ download_asset() {
   # Usage: download_asset URL DEST_DIR ORIGINAL_FILENAME (all values as arguments)
   # Archives an HTTP 200 body only. curl never follows a redirect: the redirect target must
   # pass validate_url before the single retry, and a second redirect is a failure.
-  local url="$1" dest_dir="$2" original="$3" staged_asset response code attempt status=1
+  local url="$1" dest_dir="$2" original="$3" staged_asset response code attempt curl_url status=1
   staged_asset=$(mktemp) || return 1
   for attempt in 1 2; do
     validate_url "$url" || break
     # --disable ignores ~/.curlrc (which could enable -L); --globoff keeps [] and {} literal.
-    response=$(curl --disable --proto '=https' --globoff -o "$staged_asset" -w '%{http_code} %{redirect_url}' "$url") || break
+    # Pass the signed URL through curl's configuration input, not process arguments.
+    curl_url=${url//\\/\\\\}
+    curl_url=${curl_url//\"/\\\"}
+    response=$(printf 'url = "%s"\n' "$curl_url" | curl --disable --proto '=https' --globoff -o "$staged_asset" -w '%{http_code} %{redirect_url}' --config - 2>/dev/null) || {
+      echo "SKIP: download transport failure" >&2
+      break
+    }
     code="${response%% *}"
     if [[ "$code" == "200" ]]; then
       copy_asset "$staged_asset" "$dest_dir" "$original"
@@ -227,7 +237,7 @@ download_staged() {
 }
 ```
 
-Run only after staging approval, with the helper functions above loaded. Write the staged list with the host's file-write tool or a JSON tool that escapes tabs and newlines (for example `jq -r '.[] | [.kind, .url, .filename] | @tsv'`); never build it with `echo`, `printf`, or an unquoted heredoc containing message values. Create the harvest folder's `images/` and `files/` directories first: `copy_asset()` refuses a missing destination, so every first-run download fails without them. Only operator-chosen paths appear in the commands:
+Run only after staging approval, with the helper functions above loaded. Generate the list directly from the private JSON staging records with a local JSON tool; never copy signed URLs into the conversation or command text. Use sanitized filenames and reject URLs containing tabs, newlines, or other control characters before producing the tab-separated list. Create the harvest folder's `images/` and `files/` directories first: `copy_asset()` refuses a missing destination, so every first-run download fails without them. Only operator-chosen paths appear in the commands:
 
 ```bash
 mkdir -p /absolute/path/to/discord-my-lab-resources/images /absolute/path/to/discord-my-lab-resources/files
@@ -292,6 +302,45 @@ Act on the reported status; never work around it:
 | 5xx, `000`, or curl transport failure | Server error, or no complete HTTP response | Retry once after a short wait, then report the failure. Never parse a body from a failed curl transfer, even when `-w` printed `200` |
 
 401, 403, and 429 responses count toward Discord's invalid-request limit, so repeating them unchanged can get the IP temporarily restricted. Sources: [API Sources](troubleshooting.md#api-sources).
+
+### Private message staging
+
+Create a mode-0700 temporary directory with `mktemp -d` and use `umask 077` for its files. For message pages, redirect the bot response directly to a file in that directory. Keep shell tracing and verbose HTTP output off. Check the API exit status before parsing. Use the same directory across staging, approval and download, and remove the temporary data on completion, rejection or interruption. For a local package, select records within the JSON parser rather than printing or reading the message file into the agent context.
+
+The following local filter accepts an array of Discord API message objects. It extracts asset candidates into the private output file, including forwarded records and both embed image URLs for later allowlist selection. It returns no message text on stdout. For Data Package records, adapt the selector to the verified local schema and use the same output boundary.
+
+```bash
+stage_message_assets() {
+  (
+    umask 077
+    jq -e '
+      def candidate($kind; $url; $filename; $title; $link; $proxy):
+        if (($url | type) == "string") and (($url | length) > 0) then
+          {type: $kind, url: $url, filename: $filename, title: $title, link: $link, proxy_url: $proxy}
+        else empty end;
+      if type != "array" then error("expected message array") else
+        [ .[] | (. , (.message_snapshots[]?.message // empty)) |
+          (
+            (.attachments[]? | candidate("attachment"; .url; .filename; null; null; null)),
+            (.embeds[]? | . as $embed |
+              candidate("link"; $embed.url; null; $embed.title; null; null),
+              (($embed.image?, $embed.thumbnail?) |
+                select(type == "object") |
+                candidate("image"; (.url // .proxy_url); null; $embed.title; $embed.url; .proxy_url))),
+            ((.content // "") | scan("https?://[^\\s]+") |
+              candidate("link"; .; null; null; null; null))
+          )
+        ]
+      end
+    ' "$1" > "$2" 2>/dev/null || {
+      echo "FAILED: could not stage Discord message records" >&2
+      exit 1
+    }
+  )
+}
+```
+
+Invoke with the private message file and a new private candidates file as arguments. Delete the raw API response as soon as its candidates and pagination metadata have been extracted. Use local code to classify candidates: run `validate_url` on the primary URL and then any proxy URL, run `sanitize_filename` and `flag_suspicious` on local values, and deduplicate candidate identities. Only approved CDN candidates enter the private download list. Keep related links and redacted CDN URLs as archive metadata. Print aggregate counts and fixed warning categories for staging approval; if examples are needed, print sanitized filenames and URLs stripped of query and fragment. Never print the candidates file, raw message fields, private download list, or raw API response. If a parser or tool cannot preserve this boundary, stop before fetching more messages.
 
 ### Filename Rules
 

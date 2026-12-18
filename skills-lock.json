@@ -4,38 +4,38 @@
     "agent-memory": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "3.1.0",
-      "computedHash": "20ab351491bbbe94f2391e6993b5c07f372721e87dd5ac8cefc6e11d20956074"
+      "version": "3.1.1",
+      "computedHash": "64ef1425063d9ea0167407b079fa93243045cece42b516a67d4410e38e172285"
     },
     "discord-harvest": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "3.0.1",
-      "computedHash": "7e946b7b56b192841556dd014ecec6776a981700e1225c6f9ee118143c6ed917"
+      "version": "4.0.0",
+      "computedHash": "530c966c96da3c86cd685f7254d643e8bfb2310d165b90183efaf1708b0897e8"
     },
     "eleventy-nunjucks": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "1.3.0",
-      "computedHash": "251ef7c2ebbf150c5441937734c9939aa8abaa38e7ca38487f4fae4081d6a663"
+      "version": "1.3.1",
+      "computedHash": "f5afe50a2e78ebb85be6d082b1d2dbec7dc8e94b7cc5003a8fdec0eef52ed9ff"
     },
     "init-rulebook": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "2.0.1",
-      "computedHash": "8cecdbc0c7224578a5cdeafadeb1e1cec14b2bf28840d77cf3e8cddaa3727244"
+      "version": "3.0.0",
+      "computedHash": "7ce09e664b35eba5d3210f38bc9546f4de1595e2fa2d03ae41c7ffe272b814b4"
     },
     "localhost-screenshots": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "4.0.1",
-      "computedHash": "23f40b6e9c7a5fbc55ef36796ca7d57e2d78057f03c0ba0021195c13f3a11cb5"
+      "version": "4.1.0",
+      "computedHash": "7342211c9a792f37878e8c8ecfc47c56480aa7f39d67eda7c9fd5c2d795b13e7"
     },
     "skill-architect": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "2.1.0",
-      "computedHash": "396aea83f69cbd47214a75630a0cd5b38d20c409859ee7a90e01a930f0f59045"
+      "version": "2.1.1",
+      "computedHash": "94e36a58ef1ab06f4087cd06f342e6aade1851be26b93b14a024f9d0cf2808e9"
     }
   }
 }

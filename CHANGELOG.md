@@ -8,6 +8,22 @@ Per-skill versions evolve independently from the collection version. See [SECURI
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-18
+
+Skill versions: `agent-memory` 3.1.1, `discord-harvest` 4.0.0, `eleventy-nunjucks` 1.3.1, `init-rulebook` 3.0.0, `localhost-screenshots` 4.1.0, `skill-architect` 2.1.1.
+
+### Breaking changes
+
+- Init Rulebook users apply startup pointer, symlink and installer changes themselves. Existing configurations remain usable. The skill reviews locally supplied updates and checks setup after the user applies changes.
+- Discord Harvest now requires jq for message-based harvesting. MCP message tools must deliver raw records to a private local pipeline; use the authorized bot REST helper if they cannot. Manual local file imports continue to work without jq.
+
+### Security
+
+- Init Rulebook announces each load, applies only user-selected local rules within the host's instruction hierarchy, and reviews updates without installing or activating remote content. Host startup pointers and dotfiles links are now prepared for the user to apply. Removed the optional executable compaction hook recipe.
+- Discord Harvest processes message and signed attachment data through private local JSON staging and supplies download URLs to curl through configuration input.
+- Localhost Screenshots' example visual CI uses read-only permissions, immutable action pins, no persisted checkout credentials, and opt-in artifact upload.
+- Agent Memory, Eleventy Nunjucks and Skill Architect clarify how retrieved source material is reviewed and constrain skill installation and persistent instruction changes.
+
 ## [0.10.0] — 2026-12-15
 
 ### Added
@@ -518,7 +534,8 @@ Tooling-hardening pack. Closes the meta-verification gap surfaced by the fresh-e
 ### Added
 - Initial public release of the `skills4sh` package.
 
-[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/t4sh/skills4sh/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/t4sh/skills4sh/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/t4sh/skills4sh/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/t4sh/skills4sh/compare/v0.7.1...v0.8.0

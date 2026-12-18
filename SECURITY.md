@@ -6,12 +6,12 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 
 | Skill | Version | Supported |
 |-------|---------|-----------|
-| agent-memory | 3.1.0 | Yes |
-| discord-harvest | 3.0.1 | Yes |
-| eleventy-nunjucks | 1.3.0 | Yes |
-| init-rulebook | 2.0.1 | Yes |
-| localhost-screenshots | 4.0.1 | Yes |
-| skill-architect | 2.1.0 | Yes |
+| agent-memory | 3.1.1 | Yes |
+| discord-harvest | 4.0.0 | Yes |
+| eleventy-nunjucks | 1.3.1 | Yes |
+| init-rulebook | 3.0.0 | Yes |
+| localhost-screenshots | 4.1.0 | Yes |
+| skill-architect | 2.1.1 | Yes |
 
 ## Reporting a Vulnerability
 
@@ -126,9 +126,9 @@ Risk tiers: **Low** — local file work and a bounded set of local commands. **M
 | Skill | Shell | Network | What the skill directs |
 |-------|-------|---------|------------------------|
 | agent-memory | limited | none | One optional, read-only Node.js script that checks the memory index against its files. No Git commands |
-| discord-harvest | limited | outbound-only | Bash helpers around `curl`, `mktemp`, and `cp`. `GET` requests to the Discord API with a bot token, and downloads from Discord's CDN hosts only; third-party links are recorded, never fetched |
+| discord-harvest | limited | outbound-only | Bash helpers around `curl`, `mktemp`, `jq`, and `cp`. `GET` requests to the Discord API with a bot token, and downloads from Discord's CDN hosts only; message processing takes place in private local staging files, and signed URLs stay out of model output and curl process arguments. Third-party links are recorded without fetching. |
 | eleventy-nunjucks | limited | outbound-only | Package installs and builds in the user's project (`npm` or `pnpm`, `eleventy`), `grep` and `find` audits, registry lookups, and `curl` header checks against the user's own deployed site |
-| init-rulebook | limited | outbound-only | Directory listings and symlink checks. On request only: one symlink, a fast-forward-only Git pull of the user's rulebook, the user's chosen installer, or a host hook that prints one line |
+| init-rulebook | limited | outbound-only | Local reads, directory listings, symlink checks and version-control inspection. Writes are limited to explicitly requested personal rulebook edits. Network access is limited to reading documentation. Startup pointers, links and updates are reviewed locally and applied by the user. |
 | localhost-screenshots | limited | outbound-only | `npm` installs of pinned packages when the project has none, Node.js scripts that drive a browser against local addresses, and optional `portless` commands. Main-frame navigation is held to local hosts; pages may still load external subresources |
 | skill-architect | limited | outbound-only | Python helper scripts in an isolated environment with one hash-pinned dependency from PyPI, and the repository's own check commands |
 
@@ -203,9 +203,8 @@ The following findings are expected and documented:
 
 | Finding | Severity | File(s) | Explanation |
 |---------|----------|---------|-------------|
-| `R005_SECRET_READ` | HIGH/medium | `references/playwright-patterns.md` | False positive. The Persistent Browser Sessions example references `process.env.HOME` / `USERPROFILE` to compute a `~/.cache/localhost-screenshots/` profile directory — no credentials or secrets are read; the path stores browser cookies/localStorage for multi-step screenshot workflows. |
 | `R005_SECRET_READ` | HIGH/medium | `references/interaction-templates.md` | False positive. The Auth → Dashboard template reads `process.env.DEMO_USER` / `DEMO_PASS` as an example of sourcing demo-environment credentials from the environment instead of hardcoding them — this is the secure pattern guardskills R005 is intended to encourage. |
-| `R008_ENV_ACCESS` | LOW | `references/playwright-patterns.md` | Code examples reference `process.env.HOME` / `USERPROFILE` for the optional persistent-session browser-profile directory used in multi-step screenshot workflows. |
+| `R008_ENV_ACCESS` | LOW | `references/playwright-patterns.md` | The shell example references `HOME` to locate the installed skill. |
 | `R008_ENV_ACCESS` | LOW | `references/interaction-templates.md` | Login-flow template reads `process.env.DEMO_USER` / `DEMO_PASS` so example credentials live in the environment rather than being hardcoded. |
 
 **Resolved in 3.3.0** — the following 3.2.0 findings are no longer flagged:

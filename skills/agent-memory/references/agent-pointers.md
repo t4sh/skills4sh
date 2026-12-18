@@ -22,7 +22,7 @@ Codex roots checked 2026-10-20 against the [Codex skills documentation](https://
 
 OpenClaw also reads `~/.agents/skills/` and project `.agents/skills/` with lower precedence than workspace `skills/`. Grok also reads `AGENTS.md` and may scan `~/.agents/skills/`.
 
-Use the Skills CLI in copy mode or copy the full `agent-memory/` folder from the [GitHub release](https://github.com/t4sh/skills4sh/releases) into the host's skill root. Compare any existing installation before replacing it. Leave the project's `.agent-memory/` data in place.
+Report whether the skill is discoverable at the expected root. If it is missing, the user manages installation through their trusted installer or a verified release using the publisher's signed-tag and integrity procedure. Keep the project's `.agent-memory/` data in place. This reference provides discovery paths for inspection only.
 
 ## Pointer files
 
