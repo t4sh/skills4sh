@@ -432,6 +432,19 @@ test('a directory enumeration error is a setup failure, not a visual difference'
   assert.equal(existsSync(join(out, 'report.json')), false);
 });
 
+test('documented visual CI uses read-only permissions, pinned actions and opt-in artifacts', () => {
+  const workflow = reference.split('## GitHub Actions Visual Regression Workflow')[1].match(/```yaml\n([\s\S]*?)```/)[1];
+  assert.match(workflow, /permissions:\n  contents: read\n/);
+  assert.doesNotMatch(workflow, /pull-requests: write|pull_request_target|secrets\.|\bnpx\b|npm exec/);
+  const actions = [...workflow.matchAll(/uses: ([^@\s]+)@([^\s]+)/g)];
+  assert.ok(actions.length > 0);
+  for (const [, , ref] of actions) assert.match(ref, /^[a-f0-9]{40}$/);
+  const checkouts = actions.filter(([, action]) => action === 'actions/checkout');
+  assert.equal([...workflow.matchAll(/persist-credentials: false/g)].length, checkouts.length);
+  assert.match(workflow, /if: success\(\) && vars\.VISUAL_REPORT_UPLOAD == 'true'/);
+  assert.doesNotMatch(workflow, /path: _screenshots\/\s*$/m);
+});
+
 test('the documented CI step accepts only fresh, complete reports with consistent exit codes', t => {
   const step = reference.split('      - name: Compare\n        run: |\n')[1].split('\n      - name: Upload artifacts')[0].replace(/^          /gm, '');
   const root = mkdtempSync(join(tmpdir(), 'compare-ci-'));

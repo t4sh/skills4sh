@@ -259,13 +259,13 @@ For multi-step workflows (login → navigate → interact → capture):
 ```js
 const { chromium } = require('playwright');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const SESSION_DIR = path.join(process.env.HOME || process.env.USERPROFILE, '.cache', 'localhost-screenshots');
+const SESSION_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'localhost-screenshots-'));
 const STATE_FILE = path.join(SESSION_DIR, 'session-state.json');
 
 async function getOrCreateSession() {
-  fs.mkdirSync(SESSION_DIR, { recursive: true });
   const browser = await chromium.launch();
   const context = await browser.newContext({
     ...(fs.existsSync(STATE_FILE) ? { storageState: STATE_FILE } : {}),
@@ -274,13 +274,19 @@ async function getOrCreateSession() {
 }
 
 async function saveSession(context) {
-  await context.storageState({ path: STATE_FILE }); // cookies + localStorage; not sessionStorage
+  const state = await context.storageState(); // cookies + localStorage
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state), { mode: 0o600 });
+}
+
+function removeSession() {
+  fs.rmSync(STATE_FILE, { force: true });
+  fs.rmdirSync(SESSION_DIR);
 }
 ```
 
 `storageState()` does not save `sessionStorage`. If authentication depends on it, keep the authenticated **page** open and resize that page for each breakpoint; `sessionStorage` belongs to the tab, so a new page or restored context needs a new login. Verify an authenticated page marker or protected content before every capture. If the live page cannot be retained and re-authentication is unavailable, report that the authenticated capture is unsupported instead of saving or claiming a reusable session.
 
-**Security:** Playwright `storageState` is plaintext JSON containing cookies and localStorage. Keep it outside the repository, add any chosen project-local state path to `.gitignore`, never upload it as a CI artifact, and delete it when the capture task is complete.
+**Security:** Playwright `storageState` is plaintext JSON containing cookies and localStorage. The example uses a task-owned private temporary directory and mode-0600 file on POSIX. Use a user-private directory with equivalent access controls on other platforms. Keep the same task-owned path for the duration of a multistep run. Call `removeSession()` in the caller's `finally` block, after closing the browser. Keep the state outside the repository and every CI artifact.
 
 | Scenario | Persistent? | Why |
 |----------|-------------|-----|

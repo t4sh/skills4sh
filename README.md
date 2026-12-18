@@ -8,12 +8,12 @@ Each skill is an [Agent Skills](https://agentskills.io/specification) folder. Th
 
 | Skill | What it helps you do | Version |
 |-------|---------------------|---------|
-| [agent-memory](skills/agent-memory/) | Share project decisions, rationale, conventions, and handoffs across developers and agents through Git | 3.1.0 |
-| [discord-harvest](skills/discord-harvest/) | Archive Discord images and attachments, and catalog shared links, using authorized bot access or supplied exports | 3.0.1 |
-| [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.3.0 |
-| [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 2.0.1 |
-| [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.0.1 |
-| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.1.0 |
+| [agent-memory](skills/agent-memory/) | Share project decisions, rationale, conventions, and handoffs across developers and agents through Git | 3.1.1 |
+| [discord-harvest](skills/discord-harvest/) | Archive Discord images and attachments, and catalog shared links, using authorized bot access or supplied exports | 4.0.0 |
+| [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.3.1 |
+| [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 3.0.0 |
+| [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.1.0 |
+| [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.1.1 |
 
 ## Start here: init-rulebook
 
@@ -28,7 +28,7 @@ Agent setups tend to grow by accretion: a `CLAUDE.md` here, a Cursor rule there,
 | **Rules that arrive when they matter** | Action-gated rules, such as commit or release policy, are read immediately before that action, not at session start where they would be long out of view. |
 | **Still in force after compaction** | When the context is summarized, the skill reloads from disk and treats remembered rule text as stale, so long sessions keep following your current rules. |
 | **Drift is reported** | `status` lists missing, orphaned, duplicated, and unreadable rule files instead of skipping them. |
-| **Your files stay yours** | `load` and `status` never write. Setup keeps working pointers and dotfiles symlinks as they are, and skill updates replace only the skill folder. |
+| **Visible loads and user-managed setup** | Every load reports the selected rulebook and rules. `load` and `status` never write. Setup prepares pointers and links for you to apply, and update reviews compare local files before you use your installer. |
 
 An index can be this small:
 
@@ -143,13 +143,14 @@ Every `init-rulebook` mode, as introduced in [Start here](#start-here-init-ruleb
 
 | Request | Result |
 |---|---|
-| `init-rulebook: setup` | Adopt your existing rulebook or create the default `~/.agents/AGENTS.md`, then configure your host's startup pointer |
+| `init-rulebook: setup` | Adopt your existing rulebook or create the default `~/.agents/AGENTS.md`, then get the pointer to add to your host's startup instructions |
 | `init-rulebook: setup in /path/to/my-rules` | Use a custom folder; choose personal or project scope for the pointer |
 | `init-rulebook: load` | Read the selected index and all rules applicable to the current task |
 | `init-rulebook: fine-tune` | Improve rule wording, grouping, and loading triggers |
-| `init-rulebook: link-dot-files` | Connect an existing dotfiles rulebook without moving its files |
-| `init-rulebook: update` | Refresh the installed skill from its recorded source, preserving your rules and pointer |
-| `init-rulebook: update rules` | Update the separately managed rulebook when requested |
+| `init-rulebook: link-dot-files` | Inspect an existing dotfiles rulebook and prepare or verify its link and startup pointer |
+| `init-rulebook: update` | Review the installed skill and a locally supplied update before you update it using your installer |
+| `init-rulebook: update rules` | Review the separately managed rulebook's update state |
+| `init-rulebook: update pointer` | Prepare or verify a replacement startup pointer |
 | `init-rulebook: status` | Check the pointer and inventory, and read the rules that would load, without changing anything |
 
 These are requests to your agent, not shell commands. Your rules stay outside the installed skill, so updating it from `t4sh/skills4sh` preserves your setup. Existing `~/.agents` symlinks and startup bridges can remain in place. The public [t4sh/dotfiles rule set](https://github.com/t4sh/dotfiles/tree/main/agents) is an optional example; adopting it keeps `~/.agents` as the tree and leaves its `~/.agents/rules/*.md` inventory sentence unchanged.

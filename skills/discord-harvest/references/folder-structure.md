@@ -121,7 +121,7 @@ Run before the summary report. The harvest is done only when every item holds; o
   grep -lE 'discordapp\.(com|net)/[^[:space:]"]*\?' /absolute/path/to/harvest-folder/links.md /absolute/path/to/harvest-folder/manifest.json
   ```
 
-- The staged list and any saved API responses are deleted; they hold full signed URLs and message bodies.
+- Private staging files, candidate records and any saved API responses are deleted; they can contain signed URLs and message bodies.
 - The report states the scope actually covered (messages and threads scanned) and what was not: private archived threads without `MANAGE_THREADS`, channels the bot cannot view, or received DM content absent from a Data Package.
 
 ## Summary Report Format

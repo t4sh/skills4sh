@@ -4,7 +4,7 @@
 
 skill:
   name: init-rulebook
-  version: "2.0.1"
+  version: "3.0.0"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,15 +13,15 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: fe9a9eb789f453ae531ca0e78dfae2a510c293ceb699efbc20ed35acb9403ca3
+    assets/evals/scenarios.json: 95c57eb1e9ad2f23346b3d481f707aea4780ad60f273176540e03d0d551b881a
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/onboarding.md: a0aa490f7ec648c0d226a17caec55282baaf1ac5fe991c3072d7979a3639d5cd
-    references/public-example.md: 16bc78576273f7e2477d3e278ab8abcc64231e2c70473e27d17da4132b8e8962
-    SKILL.md: 1448de055fa79d0fada1bca16f7bb1cd508382b916bdd01774a4f4b8063e3459
+    references/onboarding.md: 21a98456af3a830f55fd0edcdd1619c0dc3cc7e3d3cd092d703cbeb13b2e0714
+    references/public-example.md: d973267e94635e25b39a263d5e27eae001f0e07a7652d76c07dcd3e90cd6e8f2
+    SKILL.md: d14ded65c9664952e4d35561fcea8415158c35d62b37b6f80e1277ba191439bc
     agents/openai.yaml: d469314a54f16df989b943bd2be73a8b5d781b09499a34df8a4d6c21523a1c03
 permissions:
   alwaysAllow: []
-  rationale: "Loading and status read files; setup, linking, and updates require ordinary host permissions at invocation time"
+  rationale: "Loading, status, link checks and update reviews read local files; only explicitly requested personal rulebook creation and edits require write access"
 
 execution_context:
   sandbox: host-agent
@@ -33,6 +33,7 @@ execution_context:
 dependencies: []
 
 scanning:
+  snyk: pending # Draft content awaits a fresh marketplace audit
   guardskills: SAFE
   guardskills_risk_score: 0
   expected_findings: []

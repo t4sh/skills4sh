@@ -235,20 +235,20 @@ Canonical XSS, CSP, passthrough, and secrets audit for Eleventy + Nunjucks sites
 
 - [ ] **Build env vars used in `_data/*.js` are non-secret** (e.g. `COMMIT_SHA`, `BUILT_AT`).
   ```bash
-  grep -E "process\.env\." src/_data/*.js src/_data/*.cjs 2>/dev/null
-  # Each match: confirm the var is non-secret
+  grep -roE --include='*.js' --include='*.cjs' 'process\.env\.[[:alpha:]_][[:alnum:]_]*' src/_data/
+  # Review variable names without printing entire source lines or values
   ```
 
 - [ ] **No API keys, tokens, or credentials baked into output HTML/JS.**
   ```bash
-  grep -rE 'api[_-]?key|token|secret|password|bearer' out/ 2>/dev/null | head -20
-  # Each match: confirm it's a UI label, not a real credential
+  grep -rIlEi 'api[_-]?key|token|secret|password|bearer' out/ 2>/dev/null
+  # Inspect flagged files locally with a redacting secret scanner; report locations only
   ```
 
 - [ ] **CI secrets injected via env, never committed.**
   ```bash
   # Look for hardcoded credentials in workflow files
-  grep -rE '(api[_-]?key|token|secret|password)\s*[:=]\s*["\047][a-zA-Z0-9]{16,}' .github/workflows/
+  grep -rIlEi "(api[_-]?key|token|secret|password)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9]{16,}" .github/workflows/
   # Expected: zero results
   ```
 

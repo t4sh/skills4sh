@@ -175,7 +175,7 @@ Plugins are not delivered by `npx skills@latest add`; they are imported directly
 
 ### Changing scripts (`bin/`)
 
-Use npm 12.0.2 (pinned in `package.json#packageManager`) with Node 22.23.1 or a compatible newer release. The private root project has no runtime dependencies. Use Python 3.10–3.15 with a matching PyYAML 6.0.5 wheel. CI uses Python 3.14. Set up the isolated helper and rendering fixtures before running the suite.
+Use npm 12.0.2 (pinned in `package.json#packageManager`) with Node 22.23.1 or a compatible newer release. The private root project has no runtime dependencies. Use Python 3.10–3.15 with a matching PyYAML 6.0.5 wheel. CI uses Python 3.14. Install jq for Discord message-staging fixtures. Set up the isolated helper and rendering fixtures before running the suite.
 
 ```bash
 npm ci --ignore-scripts --no-audit --no-fund

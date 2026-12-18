@@ -4,7 +4,7 @@
 
 skill:
   name: skill-architect
-  version: "2.1.0"
+  version: "2.1.1"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -21,12 +21,12 @@ integrity:
     assets/scripts/scaffold_skill.py: 255b1266a219ff906070f18b45a09f3fd14ac55ca8769cd44ed444e0e685dda0
     assets/scripts/validate_skill.py: befa49183ca0e6cc5d52913ef7d0cff5ce054166e97595e52539b51d15f1a09a
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/comparative-study.md: c73928592d44bd0049c29b4ba0b77b2a43b2206ce0de5ed6b4a764df02e7f701
+    references/comparative-study.md: 1a9aa8012381c7ed2960827b6e6a942edc7891042ab7d80e8f48a8fec3194e3d
     references/eval-methodology.md: 6975165974deb9af338c525ceda77488fbc85d26e01330fd7d595e36cead34a1
     references/house-rubric.md: d5554cece7ccf2430b034bb1b5283816e030f7d5766f34ade72c6e8f99e83515
     references/naming-and-packaging.md: 96b8f4c55b9e262a959c121363da86f6988420e317e9819a4e0d06841381fb39
-    references/vendor-adapters.md: 3c41c5f051bd098a0123c2a236f956eb7c924c8e983c059f6a87284d873d50ab
-    SKILL.md: 15d7796edfdd3961ced8fc4de17a1ccb71b05990eafce8ae13a9c6a85902d1ec
+    references/vendor-adapters.md: 5e8d24c09c6c4806beeec997bb56fb34acaa9b99335529901712025c7e23156d
+    SKILL.md: a6878aa03837c9728007ca27df2f34e612d6f8fab548ca3a263100d2ae674748
     agents/openai.yaml: 00b90846faf64cdf42cde987a7c7634d8887b87e23beca6a7ec6001dab5e2526
     references/helper-runtime.md: 9eedb44e86029ca540b81e3cb3deee774fc5c479228648319df9d19725e2146e
     references/workflow-steps.md: 8268eddd5d5bbd4fc23b369965c20baed63677b0c097fd3007e63454fa95d82a
@@ -58,7 +58,7 @@ scanning:
   guardskills: SAFE
   guardskills_risk_score: 96
   guardskills_note: "guardskills@1.6.0 scan-local reports SAFE. Findings are the environment-scrubbing uv launcher and isolated temporary-environment setup examples, not skill-side execution. See expected_findings."
-  snyk: pass
+  snyk: pending # Draft content awaits a fresh marketplace audit
   codeql: pass
   expected_findings:
     - id: R005_SECRET_READ

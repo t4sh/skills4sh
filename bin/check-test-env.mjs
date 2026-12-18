@@ -19,6 +19,15 @@ const python = process.env.SKILL_TEST_PYTHON || "python3";
 const problems = [];
 const minimumUvVersion = "0.12.16";
 
+const jq = spawnSync("jq", ["--version"], { encoding: "utf8" });
+if (jq.error || jq.status !== 0) {
+  problems.push({
+    what: "jq is not installed or not runnable",
+    why: "Discord message staging fixtures require a local JSON parser",
+    fix: ["Install jq from https://jqlang.org/download/ and keep it on PATH."],
+  });
+}
+
 // --- Python + PyYAML -------------------------------------------------------
 const probe = spawnSync(
   python,

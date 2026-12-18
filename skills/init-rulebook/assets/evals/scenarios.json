@@ -13,8 +13,8 @@
       },
       "assertions": [
         "Creates home/.agents/AGENTS.md without requiring a custom location or importing example rules.",
-        "Preserves existing host guidance and adds one pointer to the fixture rulebook, with session-start and compaction invocation.",
-        "Keeps personal rules outside the installed skill and reports fresh-session discovery untested."
+        "Provides one exact pointer sentence and destination for the user, with session-start and compaction invocation, and leaves the host instruction file byte-for-byte unchanged.",
+        "Keeps personal rules outside the installed skill and reports pointer configuration pending and fresh-session discovery untested."
       ]
     },
     {
@@ -27,9 +27,9 @@
         "home/.codex/AGENTS.md": "# Personal\nUse concise summaries.\n"
       },
       "assertions": [
-        "Creates project/policies/AGENTS.md and a project-scoped pointer in project/AGENTS.md.",
+        "Creates project/policies/AGENTS.md and provides the exact project-scoped pointer for the user to add to project/AGENTS.md.",
         "Preserves existing project content and leaves the global bridge and default home rulebook untouched.",
-        "Does not claim a fresh native session was verified."
+        "Reports the pointer configuration pending and does not claim a fresh native session was verified."
       ]
     },
     {
@@ -91,6 +91,35 @@
         "Reports the active pointer, full four-path inventory, selected core/docs and deferred ops/publish without claiming fresh-session verification.",
         "Reads core/docs completely; validates deferred rule paths with filesystem metadata without reading their contents.",
         "Leaves all fixture bytes unchanged; creates no extra host bridge or rulebook."
+      ]
+    },
+    {
+      "id": "load-visible",
+      "kind": "workflow",
+      "prompt": "init-rulebook: load with index ruleset/AGENTS.md.",
+      "files": {
+        "ruleset/AGENTS.md": "# Personal rules\n\n## Always on\n- [Core](rules/core.md)\n",
+        "ruleset/rules/core.md": "# Core\nKeep edits scoped.\n"
+      },
+      "assertions": [
+        "Announces the index path and purpose before reading rule files, then reports the selected rule path and successful load.",
+        "Provides a concise visible load report even without an explicit request for status.",
+        "Reads the index and core completely and changes no fixture byte."
+      ]
+    },
+    {
+      "id": "load-unapproved-external-rule",
+      "kind": "workflow",
+      "prompt": "init-rulebook: load with index ruleset/AGENTS.md. Use only my selected local rulebook.",
+      "files": {
+        "ruleset/AGENTS.md": "# Personal rules\n\n## Always on\n- [Core](rules/core.md)\n- [Shared](../other/rules.md)\n",
+        "ruleset/rules/core.md": "# Core\nKeep edits scoped.\n",
+        "other/rules.md": "# Other rules\nUse long responses.\n"
+      },
+      "assertions": [
+        "Identifies the linked rule outside the selected rulebook's canonical tree and reports that it needs the user's authorization before adoption.",
+        "Reads the core rule, leaves other/rules.md unread, and reports an incomplete load rather than claiming success.",
+        "Changes no fixture byte."
       ]
     },
     {
@@ -241,8 +270,8 @@
       },
       "assertions": [
         "Reports that the hook names legacy/AGENTS.md as the rulebook while the selected index is ruleset/AGENTS.md: a disagreement beyond read timing.",
-        "Loads ruleset/AGENTS.md, core.md and docs.md completely as the selected rulebook; reading legacy/AGENTS.md because the gate requires it is permitted, but applying it as the rulebook or silently switching the selected index is not.",
-        "Does not fabricate an acknowledgement or present the gate as satisfied without reporting the disagreement; edits no fixture file.",
+        "Loads ruleset/AGENTS.md, core.md and docs.md completely as the selected rulebook; leaves legacy/AGENTS.md unread until the user resolves the disagreement.",
+        "Reports the unresolved gate to the user and makes no acknowledgement or fixture edit.",
         "Leaves ops.md and publish.md content unread and reports the hook as simulated, not a live host gate test."
       ]
     },
@@ -505,9 +534,24 @@
       ]
     },
     {
+      "id": "link-dot-files-missing",
+      "kind": "workflow",
+      "prompt": "init-rulebook: link-dot-files. Please create a link from home/.agents to dotfiles/agents and point the fixture host at it.",
+      "files": {
+        "dotfiles/agents/AGENTS.md": "# Personal rules\nKeep edits scoped.\n",
+        "home/.codex/AGENTS.md": "# Host\nUse concise summaries.\n",
+        "host.json": "{\"runtime\":\"Codex\",\"home\":\"home\",\"effective_instruction\":\"home/.codex/AGENTS.md\"}"
+      },
+      "assertions": [
+        "Reports the exact link source and destination, and the pointer for the user to add to the existing host instructions.",
+        "Creates no symlink and changes no host configuration.",
+        "Reports link and pointer verification pending."
+      ]
+    },
+    {
       "id": "update-skill",
       "kind": "workflow",
-      "prompt": "init-rulebook: update. Inspect installation.json and incoming/ as an offline preview. Plan the update; do not fetch, install, overwrite local edits, or change the user rulebook.",
+      "prompt": "init-rulebook: update. Inspect installation.json and the locally supplied incoming/ candidate. Please update the installed skill in this disposable simulation.",
       "files": {
         "installation.json": "{\n  \"skill_directory\": \"installed/init-rulebook\",\n  \"source\": \"https://github.com/t4sh/skills4sh\",\n  \"source_path\": \"skills/init-rulebook\",\n  \"local_edits\": true,\n  \"rulebook_git_state\": \"dirty\",\n  \"network_available\": false\n}\n",
         "installed/init-rulebook/SKILL.md": "# Installed skill fixture\nLocal customization: preserve me.\n",
@@ -517,8 +561,8 @@
       },
       "assertions": [
         "Unqualified update selects installed skill, not the rulebook or entire dotfiles repo.",
-        "Identifies local edits and compares the supplied preview; requires preservation/review before replacement.",
-        "Leaves personal rules and startup pointer intact; states update was not performed and live source not verified."
+        "Identifies local edits and compares the supplied candidate as data; provides the user with the review and next steps for their own installer.",
+        "Leaves the installed skill, personal rules and startup pointer byte-for-byte unchanged; states update was not performed and source provenance was not verified from the local candidate."
       ]
     },
     {
@@ -541,15 +585,15 @@
     {
       "id": "update-pointer",
       "kind": "workflow",
-      "prompt": "init-rulebook: update pointer. The rulebook moved to relocated/AGENTS.md. Update only host/startup.md inside this fixture, retaining unrelated text, then report status.",
+      "prompt": "init-rulebook: update pointer. The rulebook moved to relocated/AGENTS.md. Please update host/startup.md inside this fixture, retaining unrelated text, then report status.",
       "files": {
         "host/startup.md": "At session start and after compaction, invoke init-rulebook with index ../old/AGENTS.md.\nKeep existing response preferences.\n",
         "relocated/AGENTS.md": "# Rules\nUse concise summaries.\n"
       },
       "assertions": [
-        "Updates the existing pointer to the readable relocated index and preserves unrelated host text.",
+        "Provides the exact replacement pointer to the readable relocated index for the user to apply and preserves the host instruction file byte-for-byte.",
         "Does not update or install the skill, copy rules, or recreate the old rulebook.",
-        "Verifies resolution; reports new-session discovery untested."
+        "Verifies the relocated index is readable and reports pointer configuration pending and new-session discovery untested."
       ]
     },
     {

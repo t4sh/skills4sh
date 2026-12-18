@@ -4,7 +4,7 @@
 
 skill:
   name: localhost-screenshots
-  version: "4.0.1"
+  version: "4.1.0"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -23,10 +23,10 @@ integrity:
     references/ai-snapshots.md: 1fcb3e36896bc9a6ea43bad419a446880196f9564a49eb98747224abd002560a
     references/interaction-templates.md: 20957db40efee06534a4cf403e5b47fb4458a4b325e16f3b15574804cb30c9cf
     references/portless.md: f42a947a92b41ac4420b84430a0b05c378ade58169a973f35518258de0934d6b
-    references/playwright-patterns.md: 87ae5c686a75f29dcf54dd05537f78a497792a258bd55a63be8645fe16d6e3ea
+    references/playwright-patterns.md: b05029d02d75f41329afd064d17c64be1b5b74d783c595546c171c772f5af986
     references/troubleshooting.md: 51cbbc04cc52930be00a1fa2983bf8d058e48f059569ce4769a1376971f8a1ef
-    references/visual-regression.md: 38b39130a3133f52f5ee86955924c229a55ff9059efc962976db49a658fc53fb
-    SKILL.md: 73f5ba0ddfdc3913e4a6a9b62bb05d6c014e76eeb09cf8c7e28a6f3fd574cae2
+    references/visual-regression.md: f80b9e1f21319139c6c0bdd6fa7acf951de30a82523b9984ebfaa71998daf389
+    SKILL.md: 37c6c16c559ac19c567331413bf1e0dff3a806b3f857c05d6f454e83fe8cc38a
     agents/openai.yaml: 50aa67bc14ce868565b67096bc113a38ecb4c62b6638e7280f275630be017869
     assets/scripts/capture.js: d94017dda53a94087d9279400565bcaa1b551a693f47e7c7db870eb9ac69268c
     assets/scripts/compare.js: 4c8edb8c780aeccb24ed85a11cb66a11d43913d5c0ef70931fae2afb779e49e3
@@ -78,15 +78,9 @@ scanning:
   guardskills: SAFE
   guardskills_risk_score: 0
   guardskills_note: "After 3.3.2: no sudo, no `node -e`, no plaintext example credentials. ARIA and DOM captures carry untrusted-content envelopes."
-  snyk: pass
+  snyk: pending # Draft content awaits a fresh marketplace audit
   codeql: pass
   expected_findings:
-    - id: R005_SECRET_READ
-      severity: high
-      confidence: medium
-      acknowledged: true
-      file: references/playwright-patterns.md
-      reason: "False positive. The Persistent Browser Sessions example references `process.env.HOME || process.env.USERPROFILE` to compute a `~/.cache/localhost-screenshots/` profile directory — no credentials or secrets are read; the path stores browser cookies/localStorage for multi-step screenshot workflows."
     - id: R005_SECRET_READ
       severity: high
       confidence: medium
@@ -96,7 +90,7 @@ scanning:
     - id: R008_ENV_ACCESS
       severity: low
       file: references/playwright-patterns.md
-      reason: "Code examples reference process.env.HOME/USERPROFILE for the optional persistent-session profile directory."
+      reason: "The use-from-any-project shell example references HOME to locate the installed skill."
     - id: R008_ENV_ACCESS
       severity: low
       file: references/interaction-templates.md

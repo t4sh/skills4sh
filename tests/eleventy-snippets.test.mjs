@@ -471,6 +471,26 @@ test('Tailwind dark selector recipe compiles to class-driven utilities', async (
   assert.doesNotMatch(css, /prefers-color-scheme/);
 });
 
+test('credential audit snippets report locations without printing credential values', t => {
+  const text = doc('references/security-checklist.md');
+  const root = fixture(t);
+  const credential = 'x'.repeat(24);
+  file(root, 'src/_data/env.js', `export default process.env.API_KEY || '${credential}';\n`);
+  file(root, 'out/index.html', `<script>const api_key = '${credential}';</script>\n`);
+  file(root, '.github/workflows/example.yml', `env:\n  API_KEY: "${credential}"\n`);
+  const checks = [
+    ['Build env vars used', /process\.env\.API_KEY/],
+    ['No API keys, tokens, or credentials baked into output', /out\/index\.html/],
+    ['CI secrets injected via env', /\.github\/workflows\/example\.yml/],
+  ];
+  for (const [section, expected] of checks) {
+    const result = spawnSync('bash', ['-c', firstAfter(text, section, 'bash')], { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, expected);
+    assert.doesNotMatch(result.stdout + result.stderr, new RegExp(credential));
+  }
+});
+
 test('inline-script audit flags | safe in any <script> tag but exempts jsonScript/jsonCompact', t => {
   const text = doc('references/security-checklist.md');
   const gate = firstAfter(text, 'No `| safe` expression inside `<script>`', 'bash');

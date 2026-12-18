@@ -4,7 +4,7 @@
 
 skill:
   name: discord-harvest
-  version: "3.0.1"
+  version: "4.0.0"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,14 +13,14 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: 9fcba4c55f45a782d59b5394e5b7de926a58333086eb99c59fa382511951387e
+    assets/evals/scenarios.json: 012aa317301eb33b124f41be0cd64f2cdc3ccbcca41d49437c0d30efb12711ac
     assets/icon.svg: 1a98cde7a434820fea4d55c74d99b2112fb3022d5cd18067ec1eb3d8c411becc
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/code-examples.md: 862f55c36c7e51384bbf174aff952875b75b89af075b12f45275a1255230558c
+    references/code-examples.md: e30de12b6c0ceaed4575bd1e45df7ad3003b933b13eabdab3256324d0e38339c
     references/design-philosophy.md: c6e525878d0c2dadaa8173de0235501a46552d115c6da879644cdb693c362d87
-    references/folder-structure.md: 7aa7f9b1b2f2928da76f33911575b11c8f38d7bc1373a67f863e44bda7838a10
+    references/folder-structure.md: 7dfab38bbf2b50bd15999261f0a8302ce5b7c21b4643a84619e5bd6fa3ed9dfc
     references/troubleshooting.md: 72df037dcb455781b20ec7a95eb85a64b6d2cb40990c4eda3e9a30b937438465
-    SKILL.md: 6bbb7e676e4847a8382bcb8ab4e454ba207b0340b422beb616623cd004a25fbe
+    SKILL.md: 1d892e8a2de83e52ce830c411781e27cc467ea0816a9eece404c9e87b6c781d9
     agents/openai.yaml: 8c62aadd009cc471b080485cbe2a8c547c74f7f58516697e1aa87c4065602263
 permissions:
   alwaysAllow: []
@@ -34,6 +34,10 @@ execution_context:
   risk_tier: medium
 
 dependencies:
+  - name: jq
+    type: system
+    optional: true
+    reason: "Required for message-based harvesting (Paths A and B); manual local file imports do not require it"
   - name: discord-bot-token
     type: credential
     optional: true
@@ -42,7 +46,7 @@ dependencies:
 scanning:
   guardskills: SAFE
   guardskills_risk_score: 2
-  snyk: pass
+  snyk: pending # Draft content awaits a fresh marketplace audit
   codeql: pass
   expected_findings:
     - id: R009_FILE_STAGE
