@@ -18,7 +18,7 @@ Use this for a "set up Eleventy" request when no Eleventy project exists yet. In
 
 | Step | Action | Done when |
 |---|---|---|
-| 1 | `node --version` | It prints a supported LTS (22, 24, or 26); Eleventy v3 itself requires `>=18` |
+| 1 | `node --version` | It prints a supported LTS (22, 24 or 26). Check [dependency engine requirements](../SKILL.md#mental-model-30-seconds) before using an older runtime |
 | 2 | `npm init -y`, then `npm pkg set type="module"` for an ESM project | `package.json` exists with `"type": "module"` |
 | 3 | `npm install @11ty/eleventy` | `npx @11ty/eleventy --version` prints the installed `3.x` version |
 | 4 | Add the minimal `eleventy.config.js` below | The file exports a function that returns the input and output directories |
@@ -169,7 +169,7 @@ Use only mappings for assets the project actually owns. Add specific entries for
 eleventyConfig.addWatchTarget("src/assets/");
 ```
 
-Templates and passthrough-copied files are watched during `--serve` without this line; it is needed only for files Eleventy neither renders nor copies. On v3.1.8 a watch target does not override project ignores. See the [version-specific ignore rules](eleventy-config-api.md#ignore-and-watch-behavior) before applying this workaround to v4. The stable build watcher skips `.gitignore` paths when watching, so this profile's generated, gitignored `src/assets/css/tailwind.css` never triggers a rebuild, and the copy in the output directory stays stale until another change rebuilds the site. Serve passthrough files from source during `--serve` instead:
+Templates and passthrough-copied files are watched during `--serve` without this line; it is needed only for files Eleventy neither renders nor copies. On v3.2.0 a watch target does not override project ignores. See the [version-specific ignore rules](eleventy-config-api.md#ignore-and-watch-behavior) before applying this workaround to v4. The stable build watcher skips `.gitignore` paths when watching, so this profile's generated, gitignored `src/assets/css/tailwind.css` never triggers a rebuild, and the copy in the output directory stays stale until another change rebuilds the site. Serve passthrough files from source during `--serve` instead:
 
 ```js
 eleventyConfig.setServerPassthroughCopyBehavior("passthrough");

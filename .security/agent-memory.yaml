@@ -4,7 +4,7 @@
 
 skill:
   name: agent-memory
-  version: "3.1.1"
+  version: "3.1.2"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,13 +13,13 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: eedd1a35afaf41733d092db23a43a7b243a0b02d74d9ecf30f863c806d60bafa
+    assets/evals/scenarios.json: 7be7f91795d04c2d5db07b3e560b9ab6577d266dec0a301fa3883d3ba41ecc2f
     assets/icon.svg: 79f4b8ad729980ed8165476de9c531adbfa4540260b7dc8cd7ddc326ad5ada1a
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
     references/agent-pointers.md: 741567776ce526899ec55f2611709aa82dc221c204298525c0dc1c2be9c933a4
     references/templates.md: beea01a76f9f37d215f6ceaa309ea332189819e2881e7510022ac80d2ec6de64
     references/troubleshooting.md: c015e0e8b28b8dc0e7464c97006ca01821dc9ae7938572569369bbeed000f8e4
-    SKILL.md: ffe52ffe8113b57ef3228fc23dc5960d1fb7fade10952a1b1cb14a3591127259
+    SKILL.md: e4b54ef7732215ae00346d4a4ca97af4838fc2109fc8db2211ffb98dd5371b01
     agents/openai.yaml: cd70fe1c567806f7c1c3786b2c0c435ae2a473c7225e48edd92310c513fcf4fc
     assets/scripts/check-memory.mjs: 868893b8e00aed77f28bfa8b921c6c918a8abbf7a0e6ec33ecbd823c3d727782
     references/checker.md: 3b2d57ae1f04b44d6d25ceb7c19dba451672762950ebdf0705ca78174ee1f61b

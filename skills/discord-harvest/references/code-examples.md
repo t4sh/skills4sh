@@ -307,26 +307,27 @@ Act on the reported status; never work around it:
 
 Create a mode-0700 temporary directory with `mktemp -d` and use `umask 077` for its files. For message pages, redirect the bot response directly to a file in that directory. Keep shell tracing and verbose HTTP output off. Check the API exit status before parsing. Use the same directory across staging, approval and download, and remove the temporary data on completion, rejection or interruption. For a local package, select records within the JSON parser rather than printing or reading the message file into the agent context.
 
-The following local filter accepts an array of Discord API message objects. It extracts asset candidates into the private output file, including forwarded records and both embed image URLs for later allowlist selection. It returns no message text on stdout. For Data Package records, adapt the selector to the verified local schema and use the same output boundary.
+Process one message page per call. The filter accepts a single JSON array of message objects, including an empty array. A missing page, concatenated pages or a non-object record fails staging. Stop on failure and discard the output. The private file keeps forwarded assets and embed image candidates for local URL checks. For Data Package records, adapt the selector to the verified local schema and use the same output boundary.
 
 ```bash
 stage_message_assets() {
   (
     umask 077
-    jq -e '
+    jq -es '
       def candidate($kind; $url; $filename; $title; $link; $proxy):
         if (($url | type) == "string") and (($url | length) > 0) then
           {type: $kind, url: $url, filename: $filename, title: $title, link: $link, proxy_url: $proxy}
         else empty end;
-      if type != "array" then error("expected message array") else
-        [ .[] | (. , (.message_snapshots[]?.message // empty)) |
+      if length != 1 or (.[0] | type) != "array" or any(.[0][]; type != "object")
+      then error("expected one array of message objects") else
+        [ .[0][] | (. , (.message_snapshots[]?.message // empty)) |
           (
             (.attachments[]? | candidate("attachment"; .url; .filename; null; null; null)),
             (.embeds[]? | . as $embed |
               candidate("link"; $embed.url; null; $embed.title; null; null),
               (($embed.image?, $embed.thumbnail?) |
                 select(type == "object") |
-                candidate("image"; (.url // .proxy_url); null; $embed.title; $embed.url; .proxy_url))),
+                candidate("image"; ((.url | select(type == "string" and length > 0)) // .proxy_url); null; $embed.title; $embed.url; .proxy_url))),
             ((.content // "") | scan("https?://[^\\s]+") |
               candidate("link"; .; null; null; null; null))
           )

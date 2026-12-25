@@ -4,7 +4,7 @@
 
 skill:
   name: init-rulebook
-  version: "3.0.0"
+  version: "3.0.1"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -15,9 +15,9 @@ integrity:
   files:
     assets/evals/scenarios.json: 95c57eb1e9ad2f23346b3d481f707aea4780ad60f273176540e03d0d551b881a
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/onboarding.md: 21a98456af3a830f55fd0edcdd1619c0dc3cc7e3d3cd092d703cbeb13b2e0714
+    references/onboarding.md: 044a0f3614e293a9bd97ffde5d736f6282640dbb7b0dbb1e34d9e98098c1e3b9
     references/public-example.md: d973267e94635e25b39a263d5e27eae001f0e07a7652d76c07dcd3e90cd6e8f2
-    SKILL.md: d14ded65c9664952e4d35561fcea8415158c35d62b37b6f80e1277ba191439bc
+    SKILL.md: c2d3f9c1051b8a82ddb3fda56ff7093bf64e31a7a17a500779aff2bbba01ccf7
     agents/openai.yaml: d469314a54f16df989b943bd2be73a8b5d781b09499a34df8a4d6c21523a1c03
 permissions:
   alwaysAllow: []

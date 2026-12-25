@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows with Bash and curl; jq for message-based harvests; a Discord bot token for server channels, or a user-provided Discord export; unzip optional
 metadata:
   author: t4sh
-  version: "4.0.0"
+  version: "4.0.1"
   tags: discord, harvest, archive, attachments, images, links, media, backup, download, data-package, bot-api
 ---
 

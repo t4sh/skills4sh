@@ -4,7 +4,7 @@
     {
       "name": "@11ty/eleventy",
       "registry": "npm",
-      "pinned": "3.1.8",
+      "pinned": "3.2.0",
       "files": [
         "skills/eleventy-nunjucks/SKILL.md",
         "skills/eleventy-nunjucks/references/build-awesome-v4.md",
@@ -47,7 +47,7 @@
       "name": "markdown-it",
       "registry": "npm",
       "tag": "v14-legacy",
-      "pinned": "14.3.4",
+      "pinned": "14.4.0",
       "files": ["tests/fixtures/eleventy/package.json"]
     },
     {
@@ -59,7 +59,7 @@
     {
       "name": "playwright",
       "registry": "npm",
-      "pinned": "1.66.0",
+      "pinned": "1.66.1",
       "files": [
         "skills/localhost-screenshots/SKILL.md",
         "skills/localhost-screenshots/references/playwright-patterns.md",
@@ -101,7 +101,7 @@
     {
       "name": "@openai/codex",
       "registry": "npm",
-      "pinned": "0.177.4",
+      "pinned": "0.180.0",
       "files": [
         "skills/skill-architect/references/vendor-adapters.md"
       ]

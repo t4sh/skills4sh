@@ -2,10 +2,10 @@
 name: eleventy-nunjucks
 description: "Build, debug, and review Eleventy v3 sites and Nunjucks templates. Use when `package.json` includes `@11ty/eleventy` or `@awesome.me/buildawesome`; when paths include `.eleventy.js`, `eleventy.config.*`, `buildawesome.config.*`, `.njk`, `.11tydata.js`, or `.11ty.js`; when asked to \"create an 11ty page\", \"add a Nunjucks filter\", \"fix my layout chain\", \"review my .njk template\", \"set up Eleventy\", or \"migrate to Build Awesome\" (v4 prerelease); or when debugging Eleventy data cascades, shortcodes, autoescape, or `| safe` output. Standalone Nunjucks work is in scope; generic static-site, SSG, or CSP tasks need confirmed Eleventy or Nunjucks context."
 license: MIT
-compatibility: macOS, Linux, or Windows; Eleventy v3 supports Node >=18, but a supported LTS (Node 22, 24, or 26) is recommended
+compatibility: macOS, Linux, or Windows; use Node 22, 24 or 26 LTS for Eleventy v3 and check dependency engines in the lockfile
 metadata:
   author: t4sh
-  version: "1.3.1"
+  version: "1.3.2"
   tags: 11ty, eleventy, eleventy-v3, build-awesome, build-awesome-v4, nunjucks, static-site, ssg, jamstack, tailwind, markdown-it, autoescape, xss-prevention, csp, design-tokens
 ---
 
@@ -13,7 +13,7 @@ metadata:
 
 Operational defaults for **Eleventy v3** and **Nunjucks** static sites — directory layout, configuration surface, filter inventory, autoescape rules, stability and security checks.
 
-> **Version boundary (rechecked December 15, 2026 via npm dist-tags and release notes):** Eleventy `3.1.8` (released 2026-11-03) is the stable production baseline and depends on Mozilla `nunjucks@^3.2.4`. If `npm view @11ty/eleventy dist-tags.latest` is newer than `3.1.8`, read the intervening release notes before relying on version-specific claims. Build Awesome `4.0.0-alpha.13` is a prerelease available through `@11ty/eleventy@canary` or `@awesome.me/buildawesome@alpha`. Keep stable guidance as the default and load [`references/build-awesome-v4.md`](references/build-awesome-v4.md) before any v4 install or migration.
+> **Version boundary (checked 2026-12-25).** [Eleventy 3.2.0](https://github.com/11ty/buildawesome/releases/tag/v3.2.0) is the stable production baseline and depends on Mozilla `nunjucks@^3.2.4`. If `npm view @11ty/eleventy dist-tags.latest` is newer than `3.2.0`, read the intervening release notes before relying on version-specific claims. Build Awesome `4.0.0-alpha.13` is a prerelease available through `@11ty/eleventy@canary` or `@awesome.me/buildawesome@alpha`. Keep stable guidance as the default and load [`references/build-awesome-v4.md`](references/build-awesome-v4.md) before any v4 install or migration.
 
 ---
 
@@ -47,8 +47,8 @@ Read paths from the active project config.
 
 | Topic | Framework behavior or project choice |
 |---|---|
-| Eleventy | Stable v3.1.8 by default; Build Awesome v4 remains prerelease and version-gated |
-| Node | v3 package floor `>=18`; use a supported LTS (Node 26 Active LTS preferred; 24 and 22 are maintenance LTS). v4 prerelease requires `>=22.15`. |
+| Eleventy | Stable v3.2.0 by default; Build Awesome v4 remains prerelease and version-gated |
+| Node | Eleventy v3 declares `>=18`, but `htmlparser2@11` in the 3.2.0 tree declares `>=20.19.0`. Check the resolved engines on older projects. Use a supported LTS for new work. The v4 prerelease requires `>=22.15`. |
 | Config name | v3 search order: `.eleventy.js`, `eleventy.config.js`, `eleventy.config.mjs`, `eleventy.config.cjs`; the first match wins. v4 checks `buildawesome.config.*` first |
 | Engines | `.njk`, `.md`, `.html` — markdown runs **through** Nunjucks when `markdownTemplateEngine` is `njk` |
 | Output dir | Eleventy default `_site/`; preserve configured `dir.output` |

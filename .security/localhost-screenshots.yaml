@@ -4,7 +4,7 @@
 
 skill:
   name: localhost-screenshots
-  version: "4.1.0"
+  version: "4.1.1"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -23,14 +23,14 @@ integrity:
     references/ai-snapshots.md: 1fcb3e36896bc9a6ea43bad419a446880196f9564a49eb98747224abd002560a
     references/interaction-templates.md: 20957db40efee06534a4cf403e5b47fb4458a4b325e16f3b15574804cb30c9cf
     references/portless.md: f42a947a92b41ac4420b84430a0b05c378ade58169a973f35518258de0934d6b
-    references/playwright-patterns.md: b05029d02d75f41329afd064d17c64be1b5b74d783c595546c171c772f5af986
+    references/playwright-patterns.md: 2a4ad939b03e4cce9844eacbf418a3980a3b22030b9475bcdc9cc642f5d6053e
     references/troubleshooting.md: 51cbbc04cc52930be00a1fa2983bf8d058e48f059569ce4769a1376971f8a1ef
     references/visual-regression.md: f80b9e1f21319139c6c0bdd6fa7acf951de30a82523b9984ebfaa71998daf389
-    SKILL.md: 37c6c16c559ac19c567331413bf1e0dff3a806b3f857c05d6f454e83fe8cc38a
+    SKILL.md: 33018806bb6e51a0e897e93f0501aa08db59f31d41287021f8efe7320bb6b545
     agents/openai.yaml: 50aa67bc14ce868565b67096bc113a38ecb4c62b6638e7280f275630be017869
     assets/scripts/capture.js: d94017dda53a94087d9279400565bcaa1b551a693f47e7c7db870eb9ac69268c
     assets/scripts/compare.js: 4c8edb8c780aeccb24ed85a11cb66a11d43913d5c0ef70931fae2afb779e49e3
-    assets/scripts/local-guard.js: 81efa0eb6ca5524aa139e15c8f5e414491006325b996d4bb7ea534f8fb080501
+    assets/scripts/local-guard.js: 4d64a4a1aaa4039d7b78c8c8328dba3ae51c24eade7bdb7ec3c94ad7c6ad6495
     references/host-browser.md: 82deb25c998706d5188aead38b50169337b8bf799130084b0e65b3628d7c4a6a
 permissions:
   alwaysAllow: []
@@ -47,7 +47,7 @@ dependencies:
   - name: playwright
     type: npm
     optional: true
-    version: "1.66.0"
+    version: "1.66.1"
     reason: "Required only for the bundled capture scripts (capture.js, quick.js, multi-breakpoint.js, screenshot-a11y.js); the host browser path has no dependencies. The scripts use the project's own playwright or @playwright/test when one resolves and never change its version; this pin is installed only when neither resolves. Never install with @latest or an unversioned npm install."
   - name: pixelmatch
     type: npm

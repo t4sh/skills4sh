@@ -4,6 +4,19 @@ Read this reference for `setup`, `fine-tune`, `link-dot-files`, or `update`. `lo
 
 Prepare and verify changes to startup pointers, dotfiles links, and installed skills. The user applies them using their own editor, host settings, dotfiles manager, or installer. Report the exact proposed change and any pending verification.
 
+## Mode selection and completion
+
+Use the named mode when supplied. Otherwise infer `load` for startup, compaction recovery, or an explicit reload request; infer another mode only from a matching request. State the inferred mode when doing setup or maintenance. These are skill modes, not a shell CLI.
+
+| Mode | Use when | Done when |
+|---|---|---|
+| `init-rulebook: setup` | Adopt or create the default rulebook; accept an optional custom folder | Existing pointer is verified or the exact pointer and its destination are supplied for the user to configure; report pending status or fresh-session verification |
+| `init-rulebook: load` | Start a session, rehydrate after compaction, or reload rules | Index and all currently applicable rules are read completely |
+| `init-rulebook: fine-tune` | Improve an existing index, grouping, triggers, or rule wording | Agreed edits and representative loading scenarios are verified |
+| `init-rulebook: link-dot-files` | Connect a rulebook stored in dotfiles to a host or stable user path | Existing link or pointer resolves, or the user receives the required source, destination and verification steps |
+| `init-rulebook: update` | Choose exactly one target. Bare `update` reviews the installed skill, `update rules` reviews the personal rulebook, and `update pointer` reviews the startup path | Local changes and the proposed update are reported; after the user's update, verify the available evidence and `status` ([Status](../SKILL.md#status)) |
+| `init-rulebook: status` | Diagnose discovery, broken links, missing rules, or loading scope | Index path, inventory, selected rules, and unresolved errors are reported |
+
 ## `setup`: adopt or create a rulebook
 
 1. Identify the active runtime, intended scope, and instruction that invoked this skill. Inspect that host's existing startup pointer first, using [Host discovery](#host-discovery). Judge equivalence by behavior and resolved rulebook path, not exact wording: a working Cursor user rule that invokes this skill and names the rulebook is already a pointer. If it covers the requested startup/compaction scope and no change was requested, preserve it byte-for-byte and proceed directly to `status` and verification in step 5. Do not create another host's bridge or normalize a working pointer's wording.

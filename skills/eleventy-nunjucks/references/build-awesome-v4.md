@@ -4,20 +4,20 @@ Use this reference only when a project explicitly opts into Eleventy/Build Aweso
 
 ## Version gate
 
-Package versions and migration notes checked December 15, 2026 against the registries, release notes and installed packages.
+Checked stable and prerelease versions against the registries and installed packages on 2026-12-25. The [stable release notes](https://github.com/11ty/buildawesome/releases/tag/v3.2.0) describe the new HTML parser dependency and its Node engine warning.
 
 | Track | Verified version | Status |
 |---|---|---|
-| Eleventy | `3.1.8` (released 2026-11-03) | Stable production baseline; depends on Mozilla `nunjucks@^3.2.4`. Only `3.1.7` (2026-10-15) aliased `nunjucks` to `@11ty/nunjucks@3.3.0`; 3.1.8 reverted the alias because it caused regressions for projects that modify the Nunjucks engine through `setLibrary` |
+| Eleventy | `3.2.0` (released 2026-12-23) | Stable production baseline; depends on Mozilla `nunjucks@^3.2.4`. Only `3.1.7` (2026-10-15) aliased `nunjucks` to `@11ty/nunjucks@3.3.0`; 3.1.8 reverted the alias because it caused regressions for projects that modify the Nunjucks engine through `setLibrary` |
 | Build Awesome / Eleventy | `4.0.0-alpha.13` (released 2026-12-11) | Prerelease |
-| Build Awesome Nunjucks fork | `@11ty/nunjucks@^4.0.0-alpha.5` (`4.0.0-alpha.5` is the newest alpha on 2026-12-15) | Prerelease and behavior-changing |
+| Build Awesome Nunjucks fork | `@11ty/nunjucks@^4.0.0-alpha.5` (`4.0.0-alpha.5` is the newest alpha on 2026-12-25) | Prerelease and behavior-changing |
 
 Before changing dependencies:
 
 1. Inspect `package.json`, its lockfile, the Node engine, the active config filename, and current Eleventy/Build Awesome package versions.
 2. Check the current [Build Awesome releases](https://github.com/11ty/buildawesome/releases) and package dist-tags.
 3. **STOP if the current canary/alpha is newer than `4.0.0-alpha.13`.** Read every intervening release note and update the migration plan before editing. Do not generalize alpha behavior into stable guidance.
-   **Stable drift recheck:** if `npm view @11ty/eleventy dist-tags.latest` is newer than `3.1.8`, read those stable release notes before comparing v3 and v4 behavior; the v3 column below describes `3.1.8`.
+   **Stable drift recheck:** if `npm view @11ty/eleventy dist-tags.latest` is newer than `3.2.0`, read those stable release notes before comparing v3 and v4 behavior; the v3 column below describes `3.2.0`.
 4. Pin the selected prerelease exactly. Adapt the official install command to the repository’s existing package manager; do not introduce a second lockfile.
 
 The official alpha packages are:
@@ -33,14 +33,14 @@ Existing Eleventy commands remain compatible. When adopting the renamed package,
 
 | Surface | Stable v3 behavior | v4 prerelease handling |
 |---|---|---|
-| Node.js | Package engine floor `>=18`; use a supported LTS operationally | Requires Node `22.15+` |
+| Node.js | Package floor `>=18`, with `htmlparser2@11` declaring `>=20.19.0`. Use a supported LTS | Requires Node `22.15+` |
 | Package/repository | Package remains `@11ty/eleventy`; canonical repository is now `11ty/buildawesome` | `@awesome.me/buildawesome` is the renamed package alternative |
 | Config filename | `.eleventy.js`, then `eleventy.config.js`, `.mjs`, `.cjs` | Checks `buildawesome.config.js`, `.mjs`, `.cjs` first (since alpha.8), then `.eleventy.js`, then `eleventy.config.js`, `.mjs`, `.cjs`; `.ts`, `.mts`, `.cts` variants of both names are eligible when the runtime supports TypeScript. With automatic discovery the first existing file wins, so an `eleventy.config.js` left beside a `buildawesome.config.js` is not loaded |
 | Directory/template data suffix | `.11tydata.js` | Also recognizes `.data.js`; audit collisions before upgrading |
 | JavaScript template suffix | `.11ty.js` | Also recognizes `.server.js`; audit collisions before upgrading |
 | TypeScript | Project-specific transpilation or experimental canary support | Zero-config TypeScript remains prerelease behavior; config API types are published |
 | Incremental builds | Established single-change workflow | Supports batched incremental files |
-| Nunjucks | `3.1.8` depends on Mozilla `nunjucks@^3.2.4` | Uses the `@11ty/nunjucks` 4.x prerelease with a large async refactor |
+| Nunjucks | `3.2.0` depends on Mozilla `nunjucks@^3.2.4` | Uses the `@11ty/nunjucks` 4.x prerelease with a large async refactor |
 | Async template syntax | Plain `{% for %}` and inline `{% set %}` already handle async filters; block `{% set %}…{% endset %}` capture needs `setAsync`, and macro bodies are not async-safe (`nunjucks-syntax.md` § Async capture) | Ordinary `{% for %}` and `{% set %}` support the new async paths; macros may contain async child content |
 | Event emitter | Parallel behavior was the prior default | Default event mode is sequential; review listeners that assumed parallel execution |
 | Data aliases | `eleventyComputed`, `eleventyExcludeFromCollections`, `eleventyImport`, `eleventyDataSchema` | `buildawesomeComputed`, `buildawesomeExcludeFromCollections`, `buildawesomeImport`, `buildawesomeDataSchema` (all-lowercase `buildawesome` prefix) merge with their `eleventy*` counterparts |

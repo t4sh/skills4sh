@@ -284,7 +284,7 @@ Common cases: code examples in documentation pages, embedded templates for downs
 
 ## Autoescaping
 
-Stock Nunjucks 3 (Mozilla `3.2.4`, which Eleventy `3.1.8` depends on) has no `{% autoescape %}` block tag. Configure autoescaping through the environment and use `safe` only for a reviewed, trusted HTML value:
+Stock Nunjucks 3 (Mozilla `3.2.4`, which Eleventy `3.2.0` depends on) has no `{% autoescape %}` block tag. Configure autoescaping through the environment and use `safe` only for a reviewed, trusted HTML value:
 
 ```nunjucks
 {{ "<b>x</b>" }}                  {# &lt;b&gt;x&lt;/b&gt; with autoescape enabled #}
