@@ -6,12 +6,12 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 
 | Skill | Version | Supported |
 |-------|---------|-----------|
-| agent-memory | 3.1.1 | Yes |
-| discord-harvest | 4.0.0 | Yes |
-| eleventy-nunjucks | 1.3.1 | Yes |
-| init-rulebook | 3.0.0 | Yes |
-| localhost-screenshots | 4.1.0 | Yes |
-| skill-architect | 2.1.1 | Yes |
+| agent-memory | 3.1.2 | Yes |
+| discord-harvest | 4.0.1 | Yes |
+| eleventy-nunjucks | 1.3.2 | Yes |
+| init-rulebook | 3.0.1 | Yes |
+| localhost-screenshots | 4.1.1 | Yes |
+| skill-architect | 2.1.2 | Yes |
 
 ## Reporting a Vulnerability
 

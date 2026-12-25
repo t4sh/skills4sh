@@ -4,7 +4,7 @@
 
 skill:
   name: skill-architect
-  version: "2.1.1"
+  version: "2.1.2"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -25,8 +25,8 @@ integrity:
     references/eval-methodology.md: 6975165974deb9af338c525ceda77488fbc85d26e01330fd7d595e36cead34a1
     references/house-rubric.md: d5554cece7ccf2430b034bb1b5283816e030f7d5766f34ade72c6e8f99e83515
     references/naming-and-packaging.md: 96b8f4c55b9e262a959c121363da86f6988420e317e9819a4e0d06841381fb39
-    references/vendor-adapters.md: 5e8d24c09c6c4806beeec997bb56fb34acaa9b99335529901712025c7e23156d
-    SKILL.md: a6878aa03837c9728007ca27df2f34e612d6f8fab548ca3a263100d2ae674748
+    references/vendor-adapters.md: d4e24f43085fe5f00949be10d8d4bc5f434b9fc863519e9e83cac180ea4fb720
+    SKILL.md: 1ae9b9cb8d198fa81367b867d53e88bbf513475bec2810e2531e33c0c3b1ee11
     agents/openai.yaml: 00b90846faf64cdf42cde987a7c7634d8887b87e23beca6a7ec6001dab5e2526
     references/helper-runtime.md: 9eedb44e86029ca540b81e3cb3deee774fc5c479228648319df9d19725e2146e
     references/workflow-steps.md: 8268eddd5d5bbd4fc23b369965c20baed63677b0c097fd3007e63454fa95d82a

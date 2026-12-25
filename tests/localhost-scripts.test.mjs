@@ -500,7 +500,8 @@ test('pinned Playwright version is the same everywhere it is stated', () => {
     assert.ok(found.length, `${file} states no pin`);
     for (const pin of found) pins.add(pin);
   }
-  assert.deepEqual([...pins], ['1.66.0']);
+  const registry = JSON.parse(readFileSync('.github/upstream-pins.json', 'utf8'));
+  assert.deepEqual([...pins], [registry.pins.find(pin => pin.name === 'playwright').pinned]);
 });
 
 // Opt-in proof against a real browser; skipped unless a real Playwright install is supplied.

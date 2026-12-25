@@ -129,7 +129,7 @@ Trace input discovery, template watching and passthrough copying separately. See
 | `config.ignores` | Excludes matches | No watcher exclusion | Still copies mapped files |
 | `config.watchIgnores` | No exclusion | Excludes matches | Still copies on build, suppresses copy watching |
 
-**Version difference.** Stable 3.1.8 uses the project ignore files for its normal build watcher, including copied assets. Alpha.13 separates passthrough watching from project ignores. Check `watchIgnores` on both. An ignored file can still ship through a directory mapping. Inspect the output for unintended files.
+**Version difference.** Stable 3.2.0 uses the project ignore files for its normal build watcher, including copied assets. Alpha.13 separates passthrough watching from project ignores. Check `watchIgnores` on both. An ignored file can still ship through a directory mapping. Inspect the output for unintended files.
 
 **Check the actual change.** Run a clean build in a disposable output directory. Start the project's watcher, edit only the target input and confirm the delivered bytes change. If a template edit is necessary to refresh a copied asset on v3, check the ignore files and the server's passthrough mode before adding more watch targets.
 

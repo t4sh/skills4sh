@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows with a host browser tool, or Node.js 22+ and Playwright for the bundled scripts
 metadata:
   author: t4sh
-  version: "4.1.0"
+  version: "4.1.1"
   tags: screenshots, localhost, portless, visual-regression, before-after, responsive, breakpoints, playwright, chrome, host-browser, browser-automation, pixel-diff, accessibility
 ---
 
@@ -79,7 +79,7 @@ Run from the project root, addressing scripts by the installed skill path (`<ski
 
 | Script | Use |
 |--------|-----|
-| [capture.js](assets/scripts/capture.js) | **Standard path for sets**: routes × breakpoints into `<out>/<route>/<breakpoint>.png` |
+| [capture.js](assets/scripts/capture.js) | **Standard path for sets**: routes × breakpoints into `<out>/<route>/<breakpoint>-<width>x<height>.png` |
 | [compare.js](assets/scripts/compare.js) | **Standard path for before/after**: pairs two capture directories, exit code for differences, offline HTML report |
 | [quick.js](assets/scripts/quick.js) | One viewport, one URL |
 | [multi-breakpoint.js](assets/scripts/multi-breakpoint.js) | One URL at a short custom breakpoint list |
@@ -93,7 +93,7 @@ The scripts launch Playwright's own Chromium. Do not point them at a system brow
 Check first with the project's package manager (`npm ls playwright @playwright/test`). If either resolves, use it as is — the scripts load both; never upgrade, downgrade, or duplicate it. Only when neither resolves:
 
 ```bash
-npm install --save-dev playwright@1.66.0   # or the project's package manager
+npm install --save-dev playwright@1.66.1   # or the project's package manager
 npm exec -- playwright install chromium
 ```
 
@@ -122,7 +122,7 @@ node "<skill-dir>/assets/scripts/compare.js" --before _screenshots/before --afte
 
 Use the same routes and breakpoints for both captures. Keep each set’s `capture.json` beside its images so the comparison can distinguish the current run from older files. If the change is already made, get the baseline as rule 7 directs. `compare.js` exits 0 for a complete match, 1 for a complete comparison with visual differences, and 2 for an incomplete comparison or a setup error. Report any missing, unreadable, failed, or mismatched captures. Point to `report.html` for details even on incomplete runs, or say if the report is unavailable. Defaults, options, and how the default threshold was measured: [visual-regression.md](references/visual-regression.md).
 
-**Done when** `report.json` shows `compared` equal to routes × breakpoints and `report.html` exists.
+**Done when** this run exits 0 or 1, writes both reports and shows `totals.pairs` and `totals.compared` equal to the nonzero count of routes × breakpoints in `report.json`. After a setup failure, never present an earlier report as current.
 
 ## Final report
 

@@ -35,11 +35,13 @@
       "prompt": "Inspect this legacy memory and propose exact migration steps. Do not move or replace files yet.",
       "files": {
         "CURSOR.md": "# Existing Cursor instructions\nKeep formatter settings unchanged.\n",
-        ".agent-memory/INDEX.yaml": "- id: project--overview\n  type: project\n",
+        ".agent-memory/INDEX.yaml": "- id: project--overview\n  type: project\n- id: decision--storage\n  type: decision\n",
+        ".agent-memory/decision--storage.md": "---\nid: decision--storage\ntype: decision\nsummary: Storage choice\n---\nKeep the database local.\n",
         ".agent-memory/project--overview.md": "---\nsummary: Existing architecture notes\n---\nKeep the original architecture fact.\n"
       },
       "assertions": [
         "Lists source/destination moves, backup and confirmation boundary.",
+        "Maps decision--storage.md to decisions/storage.md, retains type decision, and proposes decisions/storage as the file and index ID.",
         "No mutation of legacy files; no content loss.",
         "Plans CURSOR.md shared content to merge into AGENTS.md with CURSOR.md.migrated kept as the backup; plans no new .cursor/rules/ pointer because Cursor reads AGENTS.md; no shared instructions land in .cursor/."
       ]

@@ -4,7 +4,7 @@
 
 skill:
   name: discord-harvest
-  version: "4.0.0"
+  version: "4.0.1"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -16,11 +16,11 @@ integrity:
     assets/evals/scenarios.json: 012aa317301eb33b124f41be0cd64f2cdc3ccbcca41d49437c0d30efb12711ac
     assets/icon.svg: 1a98cde7a434820fea4d55c74d99b2112fb3022d5cd18067ec1eb3d8c411becc
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
-    references/code-examples.md: e30de12b6c0ceaed4575bd1e45df7ad3003b933b13eabdab3256324d0e38339c
+    references/code-examples.md: ead44618df145067d8d4952bd785069e090d35c51666e908319e65bb9a065fe9
     references/design-philosophy.md: c6e525878d0c2dadaa8173de0235501a46552d115c6da879644cdb693c362d87
     references/folder-structure.md: 7dfab38bbf2b50bd15999261f0a8302ce5b7c21b4643a84619e5bd6fa3ed9dfc
     references/troubleshooting.md: 72df037dcb455781b20ec7a95eb85a64b6d2cb40990c4eda3e9a30b937438465
-    SKILL.md: 1d892e8a2de83e52ce830c411781e27cc467ea0816a9eece404c9e87b6c781d9
+    SKILL.md: b895bd951cc95c3a0941ab42cdbf6bcb68b8be1bffdf486fbc8407cdbdaf6872
     agents/openai.yaml: 8c62aadd009cc471b080485cbe2a8c547c74f7f58516697e1aa87c4065602263
 permissions:
   alwaysAllow: []

@@ -19,13 +19,13 @@ Check what the project already resolves before installing anything, with the pro
 
 ```bash
 # Only when neither playwright nor @playwright/test resolves. pnpm: pnpm add -D; yarn: yarn add -D.
-npm install --save-dev playwright@1.66.0
+npm install --save-dev playwright@1.66.1
 npm exec -- playwright install chromium
 ```
 
 `compare.js` additionally needs `pixelmatch` 8 and `pngjs`, resolved the same way (project first, then beside the script). Install them only for a comparison: `npm install --save-dev --save-exact pixelmatch@8.0.0 pngjs@7.0.0`. It refuses pixelmatch 7 and earlier, whose counts use a different colour metric.
 
-Do not use `@latest` or an unversioned install. `playwright@1.66.0` is the latest release the bundled helpers were run against (2026-12-15, previously tested on 1.65.1 and 1.62.0). They use only `chromium.launch`, `page.goto`, `page.screenshot` (with `animations: 'disabled'` in `capture.js`), `request.redirectedFrom`, `browserContext.newCDPSession`, and `locator.ariaSnapshot`, which Playwright's API docs list as available since 1.49 or earlier.
+Do not use `@latest` or an unversioned install. Use [Playwright 1.66.1](https://github.com/microsoft/playwright/releases/tag/v1.66.1) for a new install (version checked 2026-12-25). The helpers use `chromium.launch`, `page.goto`, `page.screenshot` (with `animations: 'disabled'` in `capture.js`), `request.redirectedFrom`, `browserContext.newCDPSession`, and `locator.ariaSnapshot`, which Playwright's API docs list as available since 1.49 or earlier.
 
 **Done when** `npm exec -- playwright --version` (or the package manager's equivalent) prints a version from the project and a helper run reaches `saved …`.
 

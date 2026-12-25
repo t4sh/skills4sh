@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows; optional checker needs Node.js 22+
 metadata:
   author: t4sh
-  version: "3.1.1"
+  version: "3.1.2"
   tags: memory, context, cross-interface, agent, persistence, grok, openclaw
 ---
 
@@ -99,9 +99,11 @@ project/
 |---|---|---|
 | `CURSOR.md` at root | `AGENTS.md` | Shared content merged into `AGENTS.md`; no new Cursor pointer; old file kept as `CURSOR.md.migrated` |
 | `INDEX.yaml` (uppercase) | `index.yaml` (lowercase) | Renamed |
-| Flat `{type}--{topic}.md` | `{type}/{topic}.md` | Moved to directory |
+| Flat `{type}--{topic}.md` | `{directory}/{topic}.md` | Look up the [directory for the type](references/templates.md#memory-types). For example, `decision--storage.md` becomes `decisions/storage.md` |
 | `summary:` frontmatter | `description:` frontmatter | Field renamed |
 | `CLAUDE.md` with full instructions (no AGENTS.md) | `AGENTS.md` + `CLAUDE.md` reduced to the `@AGENTS.md` import | Promoted; an existing `CLAUDE.md` [still needs the import](references/agent-pointers.md#when-claude-code-needs-a-pointer) |
+
+Before moving a memory, check for a conflicting destination or ID. If either exists, preserve both versions and report the conflict. For each confirmed move, keep the singular `type`, set the file and index `id` to the new relative path without `.md` and refresh any `supersedes` references to the old ID.
 
 **Steps:** Scan for each old structure listed above → preserve existing content → perform only confirmed migrations → move shared instructions into `AGENTS.md`, then apply the pointer rules in [references/agent-pointers.md](references/agent-pointers.md) to leftover client files → reconcile `index.yaml` with filesystem → report what changed. Done when every confirmed migration has a backup or `.migrated` file, shared instructions live only in `AGENTS.md`, and index ↔ filesystem differences are empty.
 
@@ -123,7 +125,7 @@ project/
 ## Operation: Save
 
 1. **Review conversation** for: decisions, feedback, conventions, status changes, important context
-2. **For each piece:** update existing memory file or create new one in appropriate `{type}/` directory. Create session log in `sessions/` for significant sessions. On a [native-memory host](references/agent-pointers.md#when-an-operation-runs-on-a-native-memory-host), write only to `.agent-memory/`.
+2. **For each piece:** update an existing memory or create one in its [type's directory](references/templates.md#memory-types). Create a session log in `sessions/` for significant sessions. On a [native-memory host](references/agent-pointers.md#when-an-operation-runs-on-a-native-memory-host), write only to `.agent-memory/`.
 3. **Source identifier:** record the writing runtime as a slug (`codex`, `claude-code`, `cursor`, `grok`, `openclaw`, `vscode`, `craft-agent`, or `other`)
 4. **Write files** using standard frontmatter format (see [references/templates.md](references/templates.md))
 5. **Update `index.yaml`** and **report** what was saved/updated. Done when the report lists each created or updated path with its `id`, and each path has an index entry.
