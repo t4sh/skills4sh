@@ -4,8 +4,8 @@
   "type": "module",
   "dependencies": {
     "@11ty/eleventy": "3.2.0",
-    "markdown-it": "14.4.0",
-    "nunjucks": "3.2.4",
+    "markdown-it": "14.5.0",
+    "nunjucks": "3.2.5",
     "tailwindcss": "4.3.5"
   }
 }

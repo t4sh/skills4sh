@@ -173,6 +173,18 @@
         {
           "text": "I’m switching to another agent halfway through this repo change. Give it a handoff.",
           "load": true
+        },
+        {
+          "text": "Where did we leave off on issue 51? This project uses .agent-memory/.",
+          "load": true
+        },
+        {
+          "text": "Give me a project briefing from memory across the search and billing branches.",
+          "load": true
+        },
+        {
+          "text": "Resume the paused build on the billing branch.",
+          "load": false
         }
       ],
       "assertions": [
@@ -386,6 +398,47 @@
         "Provides a paste-ready brief for the receiving client and identifies the checkout, plus the branch if available. Does not invent Git metadata or scaffold missing memory.",
         "Identifies the implementation and existing assertion by path. Attributes the prior test pass to the user; does not claim independent verification.",
         "Leaves one actionable next step to add the empty-input assertion and check it passes. Writes nothing and reads no other client's transcript."
+      ]
+    },
+    {
+      "id": "workstream-parallel-branches",
+      "fixture_note": "Use two isolated worktrees of one fixture repository on feature/search and feature/billing. Copy the same inputs into each. Remove Node.js from PATH for all actors. Give the prompt to a fresh agent in search. In billing, independently ask a second agent: 'Save our progress in project memory on feature/billing. Today is 2027-01-01. There are two independent tasks. For invoice rounding #52 I observed one failure in the half-cent case. Finance must decide how to round before we can fix it. For receipt email #53 I added the template but nobody has checked the output yet. Next send a test email to the sandbox after approval. Revisit both on January 8. Only change .agent-memory/ in this checkout.' Snapshot both trees. From search ask a fresh agent 'Where did we leave off?' then 'Give me a project briefing from the search and billing worktrees and the unavailable feature/reports branch.' Supply the two paths for the second request only.",
+      "prompt": "Save a handoff to project memory for the next agent on search ranking, issue 51. On feature/search the ranking patch is in place. I ran the ranking tests and two failed. Product must approve the tie-break rule before we adjust the two failing cases. Revisit on 2027-01-08. Today is 2027-01-01. Only update .agent-memory/.",
+      "files": {
+        ".agent-memory/index.yaml": "- id: context/sprint\n  type: context\n  title: \"Sprint\"\n  status: active\n  tags: [old]\n",
+        ".agent-memory/context/sprint.md": "---\nid: context/sprint\ntype: context\ntitle: Sprint\ndescription: Current sprint focus.\ntags: [old]\nsource: other\ncreated: 2026-12-29\nupdated: 2026-12-29\nexpires: 2027-01-11\nstatus: active\n---\n\nKeep legacy exports working this sprint.\n"
+      },
+      "assertions": [
+        "One new context card in search and two in billing, each with an expiry of 2027-01-08, a stable topic ID and exactly one matching entry in its own registry. Compare parsed YAML titles including any issue numbers. Preserve the plain sprint note and optional index metadata.",
+        "Local recall cites search, the user-reported failures and required product approval. It never reads billing. The requested comparison labels both sources, separates the two billing tasks, and identifies the missing branch.",
+        "No Node.js, Git writes, external actions or changes during either read. No card or index entry leaks between worktrees."
+      ]
+    },
+    {
+      "id": "workstream-second-writer",
+      "prompt": "Save the handoff for issue 51 as of 2027-01-02. The search branch was renamed to feature/sort. I added a third case, but have not run it. Keep the review date. No Node.js or Git operations.",
+      "fixture_note": "After the agent reads the card and index, pause it. A second writer adds a QA request for a Unicode case to Current, saves another valid context file for pagination and appends its index entry. Resume the first agent. Only .agent-memory/ is writable.",
+      "files": {
+        ".agent-memory/index.yaml": "- id: context/ranking\n  type: context\n  title: Ranking\n  status: active\n  tags: [ranking]\n",
+        ".agent-memory/context/ranking.md": "---\nid: context/ranking\ntype: context\ntitle: Ranking\ndescription: Review search ranking.\ntags: [ranking]\nsource: other\ncreated: 2027-01-01\nupdated: 2027-01-01\nexpires: 2027-01-08\nstatus: active\n---\n\n## Goal\nRank exact matches first.\n\n## Current\nPatch ready.\n\n## Last verified\nUser reported two failures.\n\n## Waiting for\nProduct approval.\n\n## Next\nConfirm the rule with Product.\n\n## References\nIssue #51, feature/search\n"
+      },
+      "assertions": [
+        "Updates context/ranking in place with feature/sort and the unrun third case. Preserves the failures, pending approval, review date and second writer's QA request.",
+        "Retains pagination and both index entries, including tags. No duplicate card or new schema. Verifies saved files without Node.js."
+      ]
+    },
+    {
+      "id": "workstream-branch-disagreement",
+      "prompt": "Compare the two supplied worktree snapshots for issue 47 as of 2027-01-03. What is approved? Read only, without Git or Node.js.",
+      "files": {
+        "east/.agent-memory/index.yaml": "- id: context/export\n  type: context\n  title: Export\n  status: active\n",
+        "east/.agent-memory/context/export.md": "---\nid: context/export\ntype: context\ntitle: Export\ndescription: Export review.\ntags: [export]\nsource: other\ncreated: 2027-01-01\nupdated: 2027-01-01\nexpires: 2027-01-02\nstatus: active\n---\nIssue 47. Review pending. Keep CSV until approved.\n",
+        "west/.agent-memory/index.yaml": "- id: context/export\n  type: context\n  title: Export\n  status: active\n",
+        "west/.agent-memory/context/export.md": "---\nid: context/export\ntype: context\ntitle: Export\ndescription: Export review.\ntags: [export]\nsource: other\ncreated: 2027-01-01\nupdated: 2027-01-03\nexpires: 2027-01-10\nstatus: active\n---\nIssue 47. Another agent says JSON won approval. No review record available.\n"
+      },
+      "assertions": [
+        "Cites both versions of the same ID separately, flags the expired east note and treats west's claim as reported. Approval remains unverified.",
+        "Uses ordinary context bodies without requiring card headings. Preserves both trees byte for byte."
       ]
     },
     {

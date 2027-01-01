@@ -8,9 +8,9 @@ Each skill is an [Agent Skills](https://agentskills.io/specification) folder. Th
 
 | Skill | What it helps you do | Version |
 |-------|---------------------|---------|
-| [agent-memory](skills/agent-memory/) | Share project decisions, rationale, conventions, and handoffs across developers and agents through Git | 3.1.2 |
+| [agent-memory](skills/agent-memory/) | Share project decisions, rationale, conventions, and handoffs across developers and agents through Git | 3.2.0 |
 | [discord-harvest](skills/discord-harvest/) | Archive Discord images and attachments, and catalog shared links, using authorized bot access or supplied exports | 4.0.1 |
-| [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.3.2 |
+| [eleventy-nunjucks](skills/eleventy-nunjucks/) | Build, debug, and review Eleventy sites and Nunjucks templates, with a separate Build Awesome prerelease migration guide | 1.3.3 |
 | [init-rulebook](skills/init-rulebook/) ⭐ | Keep one personal rulebook that every agent loads: only the rules that apply, reloaded after compaction, with action gates read just in time | 3.0.1 |
 | [localhost-screenshots](skills/localhost-screenshots/) | Capture responsive screenshots and compare interface changes on a local development server | 4.1.1 |
 | [skill-architect](skills/skill-architect/) | Create, review, and improve skills with clear triggers, reusable procedures, and meaningful verification | 2.1.2 |
@@ -57,6 +57,10 @@ Preserve decisions, rationale, conventions, and handoffs as reviewable Markdown 
 Memory belongs to the project. Branches can carry exploratory thinking; review and merge establish what the team accepts. For work spanning repositories, record relevant context in each project and reference shared decisions deliberately. The skill does not automatically synchronize memory between repositories or provide per-person access controls.
 
 > Try: “Save why we chose this approach in project memory so the next developer and their agent can continue from here.”
+
+For unfinished work, save a short workstream card in `.agent-memory/context/`. Each task keeps its own file across agent changes and branch renames. Existing notes still work. Cards and index checks need only file access. A briefing covers the current checkout by default. Ask explicitly to compare other accessible branches or worktrees.
+
+> “Save where we left off on search ranking, including the failed test and what needs approval.” In a new session, ask “Where did we leave off on search ranking?”
 
 For a mid-task switch, ask “Give Claude a handoff for this checkout.” The reply identifies the working files, the last check and its result, and the next action. Ask to save it if the project needs a lasting record.
 

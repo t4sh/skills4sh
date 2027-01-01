@@ -8,9 +8,17 @@
 - Context memories go stale within days — always set `expires` dates
 
 ### Multi-agent projects
-- Index gets out of sync when more than one runtime writes files — run `sync` at session end
-- Duplicate memories covering the same topic — `maintain` detects and suggests merges
-- Source attribution missing — always set the `source` field so later sessions know which runtime wrote the file
+
+- Coordinate one writer at a time for shared files, including `index.yaml`. Even independent tasks can touch the same index. For a body-only update, leave an accurate index entry alone.
+- If a destination changed, apply only the intended changes to the latest contents. Preserve other agents' evidence and unresolved questions. If the same ID describes different tasks or facts disagree, stop the affected update and report both versions. Resolve by evidence or ask the owner.
+- For index drift after a merge, use the [manual comparison](checker.md#manual-comparison) during authorized Sync or Maintain. Retain entries from both branches whose files exist. If Git conflicts or conflict markers remain, report the paths and leave resolution to the repository workflow.
+- Record the writing runtime in `source`. A different runtime can continue the same task.
+
+### Cross-branch briefings
+
+Only on request, read the selected local branches or worktrees without fetching, switching, merging or writing. Use each source's own index and relevant files. A committed branch snapshot excludes uncommitted work. A worktree can include it. Label each source and report inaccessible branches or missing memory as gaps.
+
+Group identical cards by ID and cite their sources. Show divergent versions separately, even if one is newer. Never infer approval from a branch name or copy other branches' entries into the local index. Without Git access, use available files and state the limits of coverage.
 
 ### Team / Shared Repository Projects
 - Memory files committed to git can create merge conflicts — commit shared/team memory intentionally, use a shared branch strategy for collaborative memory, and reserve `.gitignore` for private/local-only memory

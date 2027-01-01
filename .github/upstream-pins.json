@@ -27,7 +27,7 @@
     {
       "name": "nunjucks",
       "registry": "npm",
-      "pinned": "3.2.4",
+      "pinned": "3.2.5",
       "files": [
         "skills/eleventy-nunjucks/references/nunjucks-syntax.md",
         "tests/fixtures/eleventy/package.json"
@@ -47,7 +47,7 @@
       "name": "markdown-it",
       "registry": "npm",
       "tag": "v14-legacy",
-      "pinned": "14.4.0",
+      "pinned": "14.5.0",
       "files": ["tests/fixtures/eleventy/package.json"]
     },
     {

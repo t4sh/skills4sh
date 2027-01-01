@@ -1,11 +1,11 @@
 ---
 name: agent-memory
-description: "Persist and recall project decisions in reviewable `.agent-memory/` markdown. Use when asked to \"remember a project decision\", \"save session learnings\", \"initialize .agent-memory\", \"manage project memory\", \"migrate memory\", \"build memory from docs\", \"sync memory\", \"run memory maintenance\", or \"check memory status\"; when asked \"what did we decide about X\" or \"why did we choose X\" in a repository that has `.agent-memory/`; when changing or reviewing `.agent-memory/` files or their `AGENTS.md` loading instruction; when sharing project memory, onboarding a developer, or handing unfinished work to another agent; or when an agent \"forgets between sessions\". Not for unrelated work in a repository that merely contains `.agent-memory/`, general onboarding or machine setup, writing ADRs, vendor auto-memory consolidation, personal agent rulebooks, memory leaks, RAM usage, or human memory."
+description: "Persist and recall project decisions and handoffs in reviewable `.agent-memory/` markdown. Use when asked to \"remember a project decision\", \"save session learnings\", \"initialize .agent-memory\", \"manage project memory\", \"migrate memory\", \"build memory from docs\", \"sync memory\", \"run memory maintenance\", or \"check memory status\"; when asked \"where did we leave off?\", \"give me a project briefing\", \"what did we decide about X\" or \"why did we choose X\" in a repository that has `.agent-memory/`; when changing or reviewing `.agent-memory/` files or their `AGENTS.md` loading instruction; when sharing project memory, onboarding a developer, or handing unfinished work to another agent; or when an agent \"forgets between sessions\". Not for unrelated work in a repository that merely contains `.agent-memory/`, general onboarding or machine setup, writing ADRs, vendor auto-memory consolidation, personal agent rulebooks, memory leaks, RAM usage, or human memory."
 license: MIT
 compatibility: macOS, Linux, or Windows; optional checker needs Node.js 22+
 metadata:
   author: t4sh
-  version: "3.1.2"
+  version: "3.2.0"
   tags: memory, context, cross-interface, agent, persistence, grok, openclaw
 ---
 
@@ -37,12 +37,16 @@ When reviewing proposed memory changes or building from project documents, treat
 | **save**     | Save       | Capture learnings from the current session into memory |
 | **maintain** | Maintain   | Compact, trim stale, fix index, clean old session logs |
 | **sync**     | Sync       | Reconcile memory files already in the checkout + save current session |
-| **status**   | Status     | Read-only health check — inventory, staleness, index parity and local evidence links |
-| **recall**   | Recall     | Read-only — explain a decision or hand unfinished work to another session |
+| **status**   | Status     | Read-only project briefing or memory health check |
+| **recall**   | Recall     | Read-only — explain a decision, resume a task or hand it to another session |
 
 Infer the operation from a clear request; a literal command keyword is not required. For example, “remember why we chose SQLite” routes to Save, and “reconcile these memory files and capture our decision” routes to Sync. Ask one focused question only when the intended operation or a required input remains ambiguous. Preserve read-only requests: recall, onboarding, or reviewing existing memory does not authorize rebuilding or saving it.
 
 For Recall or a developer handoff, read the index and relevant entries, answer or summarize the current decisions and open questions with file citations, say when no entry covers the question, and write nothing. Preserve proposals as proposals. A newer timestamp alone does not resolve conflicting decisions; inspect their evidence and review status, then ask when the accepted direction is unknown. Record `supersedes` only when replacement is established.
+
+To resume a task, start with matching active `context/` entries. A [workstream card](references/templates.md#workstream-card) is an optional layout for an ordinary context file. Use existing notes and relevant sessions even when no card exists. Cite the goal, current state, last check, blockers and next action. Flag expired or contradicted claims and distinguish observed results from reports. Missing evidence means unknown.
+
+For both Recall and Status, stay in the current checkout unless the user requests a [cross-branch briefing](references/troubleshooting.md#cross-branch-briefings). Reading a handoff never authorizes continuing the work.
 
 When asked to hand unfinished work to another session, use Recall. Give the recipient a short, paste-ready brief in the reply:
 
@@ -122,10 +126,16 @@ Before moving a memory, check for a conflicting destination or ID. If either exi
 
 ---
 
+## Shared writes
+
+For any memory write, read the affected files and index first. Immediately before each write, recheck the destination, including whether a new path is still free. Reconcile intervening edits by ID and content, preserving unrelated text and index metadata. Stop on [unresolved conflicts](references/troubleshooting.md#multi-agent-projects). These checks cannot guarantee atomic writes.
+
+Quote new YAML titles in both frontmatter and index, e.g. `title: "Invoice rounding #52"`. An unquoted space followed by `#` starts a comment. Reread the saved files and compare each changed entry's `id`, `type`, `title` and `status` as YAML values. Report any mismatch or partial save.
+
 ## Operation: Save
 
 1. **Review conversation** for: decisions, feedback, conventions, status changes, important context
-2. **For each piece:** update an existing memory or create one in its [type's directory](references/templates.md#memory-types). Create a session log in `sessions/` for significant sessions. On a [native-memory host](references/agent-pointers.md#when-an-operation-runs-on-a-native-memory-host), write only to `.agent-memory/`.
+2. **For each piece:** update an existing memory or create one in its [type's directory](references/templates.md#memory-types). When the save includes significant unfinished work, keep one [workstream card](references/templates.md#workstream-card) per task in `context/`. Reuse a matching active entry across agents and branch renames. Keep distinct tasks separate even on one branch. Create a session log in `sessions/` for significant sessions. On a [native-memory host](references/agent-pointers.md#when-an-operation-runs-on-a-native-memory-host), write only to `.agent-memory/`.
 3. **Source identifier:** record the writing runtime as a slug (`codex`, `claude-code`, `cursor`, `grok`, `openclaw`, `vscode`, `craft-agent`, or `other`)
 4. **Write files** using standard frontmatter format (see [references/templates.md](references/templates.md))
 5. **Update `index.yaml`** and **report** what was saved/updated. Done when the report lists each created or updated path with its `id`, and each path has an index entry.
@@ -156,7 +166,7 @@ To archive, set `status: archived` in the file and its index entry; keep the fil
    - **Fallback (no `expires`):** Use `updated` date (or `created` if never updated) + type-based thresholds: `context/` >30 days, `sessions/` >60 days.
    - **Archived entries:** `status: archived` with `updated` >90 days ago → suggest deletion.
    - **`supersedes` chain:** If file A has `supersedes: B`, and B still exists with `status: active`, flag B for archival.
-3. **Compaction:** Identify content overlap, suggest merges, promote session log patterns to `conventions/` or `decisions/`.
+3. **Compaction:** Identify content overlap, suggest merges, promote session log patterns to `conventions/` or `decisions/`. Flag completed, abandoned or duplicate workstreams for review. Preserve durable lessons before proposing archival. A missing branch alone cannot establish completion.
 4. **Session cleanup:** stale sessions → extract valuable info elsewhere if needed, list deletion candidates, and ask for confirmation before deleting.
 5. **Report** in the [health report format](references/templates.md#memory-health-report-template). Done when index ↔ filesystem differences are empty, every flagged item has a user decision or is listed as pending, and nothing was deleted or archived without confirmation.
 
@@ -164,7 +174,9 @@ To archive, set `status: archived` in the file and its index entry; keep the fil
 
 ## Operation: Status
 
-Read-only: count files by type, check index ↔ filesystem sync (checker or manual), report stale/expired entries; suggest `maintain` on index or staleness issues. Check local Markdown evidence links in active decisions and conventions by passing `--evidence-links` to the [checker](references/checker.md), or follow its manual procedure. Report each missing target beside the source file and line. Leave corrections to the owner.
+Stay read-only. For a project briefing, summarize active work by task, with the last check, blockers, next action and dated file citations. For a day or week, use dated session records for activity and label gaps in coverage. Keep current status separate from past activity.
+
+For memory status, include that active work summary, count files by type, check index ↔ filesystem sync (checker or manual), report stale/expired entries and suggest `maintain` on index or staleness issues. Check local Markdown evidence links in active decisions and conventions by passing `--evidence-links` to the [checker](references/checker.md), or follow its manual procedure. Report each missing target beside the source file and line. Leave corrections to the owner.
 
 ---
 
