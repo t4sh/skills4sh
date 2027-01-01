@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows; use Node 22, 24 or 26 LTS for Eleventy v3 and check dependency engines in the lockfile
 metadata:
   author: t4sh
-  version: "1.3.2"
+  version: "1.3.3"
   tags: 11ty, eleventy, eleventy-v3, build-awesome, build-awesome-v4, nunjucks, static-site, ssg, jamstack, tailwind, markdown-it, autoescape, xss-prevention, csp, design-tokens
 ---
 

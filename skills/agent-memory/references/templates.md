@@ -1,5 +1,33 @@
 # Templates — Full Reference
 
+## Workstream card
+
+Use `context/<topic>.md` for a task another session needs to resume. Match the goal and issue before choosing a stable topic ID. Keep the [usual frontmatter](#memory-file-frontmatter-schema) with `type: context`, `status: active` and an `expires` review date. Use the ordinary [index entry](#index-registry). No extra fields or migration are needed.
+
+Example body for `context/csv-export.md`:
+
+```markdown
+## Goal
+Preserve accented names in CSV exports.
+
+## Current
+The exporter writes UTF-8. Spreadsheet import remains untested.
+
+## Last verified
+The developer reports that the CSV round-trip test passed. No independent rerun.
+
+## Waiting for
+A sample file from the support team.
+
+## Next
+Import the sample into the spreadsheet and compare accented names with the source.
+
+## References
+Issue #27, branch feature/csv
+```
+
+Keep the latest useful state concise. Cite checks and link to decisions or sessions for history. Record branch and issue only when known. Update a renamed branch reference on an authorized save without changing the ID. Preserve existing notes in their own layout. Use “Unknown” for missing evidence and “None confirmed” only after checking.
+
 ## Session Log Template
 
 ```markdown
@@ -69,7 +97,7 @@ Sessions cleaned:      X
 ---
 id: {directory}/{topic}           # matches directory/filename (no .md), e.g. decisions/api-auth for type: decision
 type: user | feedback | project | decision | context | convention | reference | session
-title: Human-readable title
+title: "Human-readable title"
 description: >-
   One-line summary — decides relevance without opening the file.
 tags: [tag1, tag2]

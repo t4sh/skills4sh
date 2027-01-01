@@ -6,9 +6,9 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 
 | Skill | Version | Supported |
 |-------|---------|-----------|
-| agent-memory | 3.1.2 | Yes |
+| agent-memory | 3.2.0 | Yes |
 | discord-harvest | 4.0.1 | Yes |
-| eleventy-nunjucks | 1.3.2 | Yes |
+| eleventy-nunjucks | 1.3.3 | Yes |
 | init-rulebook | 3.0.1 | Yes |
 | localhost-screenshots | 4.1.1 | Yes |
 | skill-architect | 2.1.2 | Yes |
@@ -194,10 +194,12 @@ The following findings are expected and documented:
 
 ### eleventy-nunjucks
 
+GuardSkills 1.6.0 rates the raw scan `CRITICAL` (100). The repository check accepts the six reviewed HIGH findings and four LOW findings below. Any new finding fails the check.
+
 | Finding | Severity | File(s) | Explanation |
 |---------|----------|---------|-------------|
-| `R005_SECRET_READ` | HIGH/medium | `references/build-pipeline.md`, `references/data-cascade.md`, `references/eleventy-config-api.md`, `references/production-patterns.md`, `references/security-checklist.md`, `references/troubleshooting.md` | False positive. Triggered by instructional `grep`/`curl` snippets that teach how to audit for secrets — no credential reads. |
-| `R008_ENV_ACCESS` | LOW | `references/data-cascade.md`, `references/eleventy-config-api.md`, `references/production-patterns.md` | Documented `process.env` usage in Eleventy config and build examples. |
+| `R005_SECRET_READ` | HIGH/medium | `references/build-pipeline.md`, `references/data-cascade.md`, `references/eleventy-config-api.md`, `references/production-patterns.md`, `references/security-checklist.md`, `references/troubleshooting.md` | The examples check for sensitive filenames or reference build metadata and Eleventy environment settings. They do not read credentials. |
+| `R008_ENV_ACCESS` | LOW | `references/build-pipeline.md`, `references/data-cascade.md`, `references/eleventy-config-api.md`, `references/production-patterns.md` | The CI example writes a timestamp to `GITHUB_OUTPUT`. The configuration examples read build metadata from `process.env`. |
 
 ### localhost-screenshots
 

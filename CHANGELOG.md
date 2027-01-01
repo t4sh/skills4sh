@@ -8,6 +8,23 @@ Per-skill versions evolve independently from the collection version. See [SECURI
 
 ## [Unreleased]
 
+## [0.13.0] — 2027-01-01
+
+Skill versions: `agent-memory` 3.2.0, `discord-harvest` 4.0.1, `eleventy-nunjucks` 1.3.3, `init-rulebook` 3.0.1, `localhost-screenshots` 4.1.1, `skill-architect` 2.1.2.
+
+### Added
+
+- Agent Memory can save unfinished tasks as workstream cards in `.agent-memory/context/`. A new agent can resume from the last check, blockers and next action. Briefings cover the current checkout by default and compare other accessible branches or worktrees on request. Existing notes and indexes work without migration or Node.js.
+
+### Changed
+
+- Agent Memory rechecks shared files before writing and preserves intervening changes. Agents should still coordinate writes to the same file.
+- Eleventy Nunjucks updates the stable test fixture and evaluation examples to Nunjucks 3.2.5 and markdown-it 14.5.0. Eleventy stays on 3.2.0.
+
+### Security
+
+- Updated transitive dependencies in the Eleventy and Build Awesome test lockfiles to address npm advisories for `js-yaml`, `ws`, `minimatch` and `@isaacs/nonrecursive-glob-match`.
+
 ## [0.12.0] — 2026-12-25
 
 Skill versions: `agent-memory` 3.1.2, `discord-harvest` 4.0.1, `eleventy-nunjucks` 1.3.2, `init-rulebook` 3.0.1, `localhost-screenshots` 4.1.1, `skill-architect` 2.1.2.
@@ -550,7 +567,8 @@ Tooling-hardening pack. Closes the meta-verification gap surfaced by the fresh-e
 ### Added
 - Initial public release of the `skills4sh` package.
 
-[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/t4sh/skills4sh/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/t4sh/skills4sh/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/t4sh/skills4sh/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/t4sh/skills4sh/compare/v0.9.0...v0.10.0
