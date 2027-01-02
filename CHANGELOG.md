@@ -8,6 +8,14 @@ Per-skill versions evolve independently from the collection version. See [SECURI
 
 ## [Unreleased]
 
+## [0.13.1] — 2027-01-02
+
+Skill versions: `agent-memory` 3.2.1, `discord-harvest` 4.0.1, `eleventy-nunjucks` 1.3.3, `init-rulebook` 3.0.1, `localhost-screenshots` 4.1.1, `skill-architect` 2.1.2.
+
+### Security
+
+- Agent Memory now excludes `.env` and `.env.*` files, including `.env.example`, from default Build scans before opening files or searching their contents.
+
 ## [0.13.0] — 2027-01-01
 
 Skill versions: `agent-memory` 3.2.0, `discord-harvest` 4.0.1, `eleventy-nunjucks` 1.3.3, `init-rulebook` 3.0.1, `localhost-screenshots` 4.1.1, `skill-architect` 2.1.2.
@@ -567,7 +575,8 @@ Tooling-hardening pack. Closes the meta-verification gap surfaced by the fresh-e
 ### Added
 - Initial public release of the `skills4sh` package.
 
-[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/t4sh/skills4sh/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/t4sh/skills4sh/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/t4sh/skills4sh/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/t4sh/skills4sh/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/t4sh/skills4sh/compare/v0.10.0...v0.11.0

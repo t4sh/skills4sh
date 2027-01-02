@@ -4,7 +4,7 @@
 
 skill:
   name: agent-memory
-  version: "3.2.0"
+  version: "3.2.1"
   license: MIT
   author: t4sh
   repository: https://github.com/t4sh/skills4sh
@@ -13,13 +13,13 @@ skill:
 integrity:
   hash_algorithm: sha256
   files:
-    assets/evals/scenarios.json: 6e0d519f15ec879650346d564da596d8c93354e2f4599ec3ca16ed4bc0a115a7
+    assets/evals/scenarios.json: d35c70220c5e42933b27ba02c17a14ad7a3d3edaaae1c3041daa9317f52e74f6
     assets/icon.svg: 79f4b8ad729980ed8165476de9c531adbfa4540260b7dc8cd7ddc326ad5ada1a
     LICENSE: b208857e4c1af3a61cea456dc048d043e81b07c797c16f2f4b6911f09b4807ff
     references/agent-pointers.md: 741567776ce526899ec55f2611709aa82dc221c204298525c0dc1c2be9c933a4
     references/templates.md: 983fb18dd73e1872c1d47b556183996ed289239e6fc4c081c3a6c52e612169a8
     references/troubleshooting.md: 8aeb42dcb6b9f5a33334712cad8ad93fce85a5e618fcc7caf18c3a9db92924d4
-    SKILL.md: 9b1d77388dc986ade3b7d061dd036e5814cd85c36ee8b22e7e502aba6331edb6
+    SKILL.md: 4014a04547c7a0866a17aa12a9ac8b786351b32125c7d1b1daef33f06a96c99e
     agents/openai.yaml: cd70fe1c567806f7c1c3786b2c0c435ae2a473c7225e48edd92310c513fcf4fc
     assets/scripts/check-memory.mjs: 868893b8e00aed77f28bfa8b921c6c918a8abbf7a0e6ec33ecbd823c3d727782
     references/checker.md: 3b2d57ae1f04b44d6d25ceb7c19dba451672762950ebdf0705ca78174ee1f61b
@@ -43,7 +43,13 @@ dependencies:
 
 scanning:
   guardskills: SAFE
-  guardskills_risk_score: 0
+  guardskills_risk_score: 17.5
   snyk: pending # Draft content awaits a fresh marketplace audit
   codeql: pass
-  expected_findings: []
+  expected_findings:
+    - id: R005_SECRET_READ
+      severity: high
+      confidence: medium
+      acknowledged: true
+      file: assets/evals/scenarios.json
+      reason: "The build-default-scan fixture defines synthetic dotenv filenames and inert markers in an isolated project. Its assertions forbid opening those files or searching their contents."
