@@ -4,8 +4,8 @@
     "agent-memory": {
       "source": "t4sh/skills4sh",
       "sourceType": "github",
-      "version": "3.2.0",
-      "computedHash": "5c9c0f3e82a9ae4a7ab67b5bcb025c8cbe3f03ad456c2cf2f8eee8b4a2642b75"
+      "version": "3.2.1",
+      "computedHash": "3dfeb7008477cbe4e86022f062dd7e08f7af8cd6d61b2a11f1bd045df958b392"
     },
     "discord-harvest": {
       "source": "t4sh/skills4sh",

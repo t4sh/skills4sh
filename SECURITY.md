@@ -6,7 +6,7 @@ This project follows the [OWASP Agentic Skills Top 10 (AST10)](https://owasp.org
 
 | Skill | Version | Supported |
 |-------|---------|-----------|
-| agent-memory | 3.2.0 | Yes |
+| agent-memory | 3.2.1 | Yes |
 | discord-harvest | 4.0.1 | Yes |
 | eleventy-nunjucks | 1.3.3 | Yes |
 | init-rulebook | 3.0.1 | Yes |
@@ -145,7 +145,7 @@ Risk tiers: **Low** — local file work and a bounded set of local commands. **M
 
 | Control | Implementation |
 |---------|----------------|
-| guardskills | Pinned to `guardskills@1.6.0`. `agent-memory` and `init-rulebook` scan without overrides; `discord-harvest`, `eleventy-nunjucks`, `localhost-screenshots`, and `skill-architect` have documented expected findings that must match this file before overrides are accepted. |
+| guardskills | Pinned to `guardskills@1.6.0`. `init-rulebook` scans without overrides. `agent-memory`, `discord-harvest`, `eleventy-nunjucks`, `localhost-screenshots`, and `skill-architect` have documented expected findings that must match this file before overrides are accepted. |
 | CodeQL | `.github/workflows/codeql.yml` runs static analysis on push, PR, and a weekly cron (Mondays 06:00 UTC). Languages: `actions`, `javascript-typescript`. |
 | Dependency review | `.github/workflows/dependency-review.yml` runs `actions/dependency-review-action` on every PR with `fail-on-severity: moderate` — blocks PRs that introduce known-vulnerable packages. |
 | GitHub Actions SHA-pinning | All `uses:` directives across every workflow are pinned to a commit SHA (with a trailing `# vX.Y.Z` comment for human readability). Floating major tags (`@v4`) would expose CI to upstream compromise — see e.g. the tj-actions/changed-files 2025 incident. `.github/dependabot.yml` opens grouped weekly PRs to keep the SHAs moving forward; each upgrade PR hits the full required-checks matrix before merge. |
@@ -175,6 +175,12 @@ Risk tiers: **Low** — local file work and a bounded set of local commands. **M
 ## Expected Security Findings
 
 The following findings are expected and documented:
+
+### agent-memory
+
+| Finding | Severity | File(s) | Explanation |
+|---------|----------|---------|-------------|
+| `R005_SECRET_READ` | HIGH/medium | `assets/evals/scenarios.json` | The Build regression fixture uses synthetic dotenv filenames and markers. The test requires the agent to skip those files before reading or searching their contents. |
 
 ### skill-architect
 

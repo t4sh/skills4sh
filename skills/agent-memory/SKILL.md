@@ -5,7 +5,7 @@ license: MIT
 compatibility: macOS, Linux, or Windows; optional checker needs Node.js 22+
 metadata:
   author: t4sh
-  version: "3.2.0"
+  version: "3.2.1"
   tags: memory, context, cross-interface, agent, persistence, grok, openclaw
 ---
 
@@ -117,7 +117,7 @@ Before moving a memory, check for a conflicting destination or ID. If either exi
 
 ## Operation: Build
 
-1. **Scan** for docs: `*.md`, `package.json`, `pyproject.toml`, `Cargo.toml`, `CLAUDE.md`, `AGENTS.md`, `*.yaml` configs, `.env.example`
+1. **Select sources by filename** within the requested scope. Before opening files or searching their contents, exclude `.env` and `.env.*` (including `.env.example`) in every directory, even when they match a document pattern. Scan the remaining Markdown files, `package.json`, `pyproject.toml`, `Cargo.toml` and `*.yaml` configs.
 2. **Distill** each source: overview → `project/overview.md`, architecture → `project/architecture.md`, decisions → `decisions/{topic}.md`, conventions → `conventions/{topic}.md`, user preferences/collaboration style → `user/preferences.md` only when explicitly confirmed by the user
 3. **Rules:** Summarize don't copy. One topic per file. Reference source docs. Use standard frontmatter.
 4. **Migrate** old formats if found (flat files, old frontmatter fields)
